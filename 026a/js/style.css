@@ -1,0 +1,489 @@
+/* ==========================================================================
+   1. 全站基本樣式重設
+   ========================================================================== */
+* {
+  box-sizing: border-box; /* 讓內距(padding)與邊框不會撐大元件的總寬度 */
+  margin: 0;              /* 清除所有元件預設的外邊距 */
+  padding: 0;             /* 清除所有元件預設的內邊距 */
+}
+
+html, body {
+  height: 100%;           /* 確保在直接開啟本機檔案(file://)時高度滿版 */
+  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; /* 設定微軟正黑體為主 */
+  background-color: #f4f7f6; /* 全站預設背景為極淺灰綠色，護眼不刺眼 */
+  color: #000000;            /* 全站預設文字一律為純黑色，確保最高清晰度 */
+  font-size: 16px;           /* 基礎字級 16px */
+}
+
+/* 內嵌子網頁（右側主文框架內的頁面，如 home.html 與各穴位頁）的專屬設定 */
+body.inner-page {
+  background-color: #f4f7f6;
+  height: auto;              /* 高度隨內容自動延伸 */
+  min-height: 100%;
+  overflow-y: auto;          /* 允許子網頁內容過長時在框架內獨立上下捲動 */
+  font-size: 18px;           /* 主文區基礎字體加大 2px，閱讀更輕鬆 */
+  color: #000000 !important;
+}
+
+/* 【清晰度強化】強制主文區所有段落、文字區塊都使用純黑且筆畫加實 (font-weight: 500) */
+body.inner-page p,
+body.inner-page div,
+body.inner-page span,
+body.inner-page li,
+.content-body p,
+.content-body div {
+  color: #000000 !important;
+  font-weight: 500;          /* 比一般細字(400)更黑更清楚，又不會像粗體(700)太厚重 */
+}
+
+/* 標題與強調文字維持全粗體 */
+body.inner-page strong,
+body.inner-page b,
+body.inner-page h1,
+body.inner-page h2,
+body.inner-page h3,
+body.inner-page h4 {
+  color: #000000 !important;
+  font-weight: bold !important;
+}
+
+/* ==========================================================================
+   2. 整體左右雙欄主框架
+   ========================================================================== */
+.app-container {
+  display: flex;             /* 使用彈性盒子(Flexbox)進行左右並排 */
+  height: 100vh;             /* 鎖定整個系統視窗高度為 100% 螢幕高 */
+  overflow: hidden;          /* 隱藏最外層捲軸，避免出現雙重捲軸 */
+  width: 100%;
+}
+
+/* ==========================================================================
+   3. 左右兩側頂部抬頭列 (貼齊最上方、同高同色)
+   ========================================================================== */
+.header-bar {
+  height: 64px;              /* 固定抬頭高度為 64px */
+  min-height: 64px;
+  background-color: #004d40; /* 深青綠色背景 */
+  color: #ffffff;            /* 深底白字維持高對比 */
+  font-size: 20px;           /* 抬頭字體大小 20px */
+  font-weight: bold;         /* 粗體字 */
+  display: flex;             /* 彈性排版讓文字垂直置中 */
+  align-items: center;
+  padding: 0 16px;
+  letter-spacing: 0.5px;     /* 字元間距微調，視覺更開闊 */
+  white-space: nowrap;       /* 強制文字不換行 */
+  overflow: hidden;          /* 超出寬度時隱藏 */
+  text-overflow: ellipsis;   /* 超出寬度時顯示省略號(...) */
+}
+
+/* 左側系統標題列（文字水平置中） */
+.left-header {
+  justify-content: center;
+  border-bottom: 1px solid #00382e; /* 底部加一條深色分隔線 */
+  font-size: clamp(15px, 1.8vw, 20px); /* 視窗變窄時字體自動微幅縮小 */
+}
+
+/* 右側主文區標題列（文字靠左，並往右多移一個中文字寬度） */
+.right-header {
+  justify-content: flex-start;
+  border-left: 1px solid #00695c;   /* 與左側抬頭之間加一條細分隔線 */
+  font-size: clamp(16px, 2vw, 20px);
+  padding-left: 38px !important;    /* 左內距 38px（原 16px + 22px 一個中文字寬） */
+}
+
+/* ==========================================================================
+   4. 左側選單區 (最大 300px，隨螢幕變窄自動等比例縮小)
+   ========================================================================== */
+.sidebar {
+  width: clamp(180px, 26vw, 300px); /* 大螢幕 300px，視窗變窄時平順縮小至最小 180px */
+  flex-shrink: 0;                   /* 防止右側表格太寬時把左側選單擠壓變形 */
+  background-color: #004d40;        /* 與頂部抬頭一致的深青綠色 */
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  user-select: none;                /* 防止快速點擊選單時誤選到文字反白 */
+  overflow-y: auto;                 /* 當選單全部展開超過螢幕高度時，左側可獨立捲動 */
+  transition: width 0.2s ease;      /* 寬度變化時的平滑過渡效果 */
+}
+
+.menu {
+  padding-top: 8px;
+}
+
+/* 第一層主選單按鈕（一、二、三） */
+.menu-title {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: clamp(15px, 1.5vw, 18px);
+  font-weight: bold;
+  padding: 14px 16px;
+  text-align: left;
+  cursor: pointer;                  /* 滑鼠移上去顯示手指點擊圖示 */
+  display: flex;
+  justify-content: space-between;   /* 文字靠左，箭頭靠右 */
+  align-items: center;
+  transition: background-color 0.25s ease;
+  font-family: inherit;
+  border-bottom: 1px solid #003b32; /* 主選項之間的分隔線 */
+}
+
+.menu-title:hover {
+  background-color: #00695c;        /* 滑鼠移過第一層時微亮 */
+}
+
+/* 第一層處於「展開狀態」時的樣式（與第二層形成強烈色差） */
+.menu-title.active {
+  background-color: #00251a;        /* 轉為極深墨綠底色 */
+  color: #ffd54f;                   /* 文字轉為亮金黃色，一眼辨識目前展開哪一組 */
+}
+
+/* 主選單右側小箭頭的旋轉動畫 */
+.menu-title .arrow {
+  font-size: 12px;
+  transition: transform 0.9s ease;  /* 箭頭旋轉時間 0.9 秒 */
+  margin-left: 6px;
+}
+
+.menu-title.active .arrow {
+  transform: rotate(180deg);        /* 展開時箭頭向上翻轉 180 度 */
+}
+
+/* ==========================================================================
+   5. 左選單節拍收放動畫 (總時長 1.5 秒，明快有律動感)
+   ========================================================================== */
+.submenu {
+  list-style: none;                 /* 移除項目符號黑點 */
+  background-color: #e8f6f4 !important; /* 【清晰度強化】底色再調亮一點，讓黑字更跳出來 */
+  border-bottom: 2px solid #004d40;
+  max-height: 0;                    /* 預設高度為 0（收合隱藏） */
+  overflow: hidden;
+  transition: max-height 1.5s cubic-bezier(0.25, 0.8, 0.25, 1); /* 1.5 秒平滑展開與收合 */
+}
+
+.submenu.open {
+  max-height: 450px;                /* 展開時給予足夠高度容納 5 個子選項 */
+}
+
+/* 第二層子選項的進場動畫預設狀態 */
+.submenu li {
+  opacity: 0;                       /* 預設透明 */
+  transform: translateX(-18px);     /* 預設向左偏移 18px */
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+/* 展開後子選項歸位並顯現 */
+.submenu.open li {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* 5 個子選項依序延遲進場，產生由上往下的節拍感 */
+.submenu.open li:nth-child(1) { transition-delay: 0.15s; }
+.submenu.open li:nth-child(2) { transition-delay: 0.37s; }
+.submenu.open li:nth-child(3) { transition-delay: 0.60s; }
+.submenu.open li:nth-child(4) { transition-delay: 0.82s; }
+.submenu.open li:nth-child(5) { transition-delay: 1.05s; }
+
+/* 第二層子選項連結文字樣式 */
+.submenu .submenu-item {
+  display: block;
+  padding: 11px 12px 11px clamp(20px, 3vw, 38px); /* 左側縮排，呈現階層感 */
+  color: #000000 !important;        /* 淺青底配純黑字，極度清晰 */
+  font-weight: 600 !important;      /* 【清晰度強化】改為半粗體，未選中時字跡依然烏黑明顯 */
+  text-decoration: none;            /* 移除超連結底線 */
+  font-size: clamp(14px, 1.3vw, 16px);
+  border-left: 5px solid transparent;
+  border-bottom: 1px solid #b2dfdb; /* 子選項之間的細分隔線 */
+  transition: background-color 0.15s, color 0.15s, padding-left 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 游標滑過或選中子選項時，整列變為亮琥珀金底配純黑粗字 */
+.submenu .submenu-item:hover,
+.submenu .submenu-item.active {
+  background-color: #ffe082 !important; /* 亮琥珀金底色 */
+  color: #000000 !important;            /* 純黑字 */
+  font-weight: bold !important;         /* 全粗體強調 */
+  border-left: 5px solid #d84315 !important; /* 左側亮橘紅指示條 */
+}
+
+/* 游標滑過時微幅向右推進，增加操作回饋感 */
+.submenu .submenu-item:hover {
+  padding-left: clamp(24px, 3.3vw, 42px) !important;
+}
+
+/* ==========================================================================
+   6. 右側主文區與 iframe 內嵌網頁框架
+   ========================================================================== */
+.main-area {
+  flex: 1;                          /* 自動佔滿左側選單以外的所有剩餘寬度 */
+  display: flex;
+  flex-direction: column;
+  min-width: 0;                     /* 防止內部寬表格撐破版面 */
+  height: 100vh;
+  position: relative;
+}
+
+/* 內嵌網頁框架：所有超連結網頁皆顯示在此框架內 */
+.content-frame {
+  width: 100%;
+  flex: 1;
+  height: calc(100vh - 64px);       /* 視窗總高度扣除上方 64px 抬頭 */
+  border: none;                     /* 移除 iframe 預設邊框 */
+  background-color: #f4f7f6;
+  display: block;
+}
+
+/* 主文區內容外層容器（四周保留 26px 舒適邊界） */
+.content-body {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;                        /* 上下區塊之間的間距 */
+  width: 100%;
+  font-size: 18px;
+  color: #000000;
+}
+
+/* 讓內文區所有的圖片右側自動留出 18px 間隔，避免文字緊貼圖片 */
+.content-body img,
+body.inner-page table img {
+  margin-right: 18px !important;
+}
+
+/* ==========================================================================
+   7. 表格共用樣式（圓角外框、明顯框線、純黑加實字體、游標靠近不變色）
+   ========================================================================== */
+.data-table,
+body.inner-page table {
+  width: 100%;
+  border-collapse: separate !important; /* 必須為 separate 才能顯示圓角外框 */
+  border-spacing: 0 !important;         /* 消除儲存格之間的預設縫隙 */
+  border: 2px solid #4db6ac !important; /* 明顯的 2px 中青綠色實線外框 */
+  border-radius: 10px !important;       /* 10px 圓角外框 */
+  overflow: hidden !important;          /* 裁切內部儲存格邊角，確保四角圓滑 */
+  background-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  color: #000000;
+}
+
+/* 表格標題列 (th) */
+.data-table th,
+body.inner-page table th {
+  background-color: #b2dfdb;
+  color: #000000 !important;
+  font-size: 18px;
+  font-weight: bold !important;
+  padding: 12px 10px;
+  text-align: center;
+  border-right: 1px solid #80cbc4;      /* 標題欄位之間的右框線 */
+  border-bottom: 2px solid #4db6ac;     /* 標題列底部的加粗分隔線 */
+}
+
+/* 移除每列最後一格的右框線，避免與表格外框重疊變粗 */
+.data-table th:last-child,
+.data-table td:last-child,
+body.inner-page table th:last-child,
+body.inner-page table td:last-child {
+  border-right: none;
+}
+
+/* 表格資料儲存格 (td) */
+.data-table td,
+body.inner-page table td {
+  padding: 12px 14px;
+  text-align: center;
+  border-right: 1px solid #cfd8dc;      /* 內部垂直分隔線 */
+  border-bottom: 1px solid #cfd8dc;     /* 內部水平分隔線 */
+  font-size: 18px;
+  font-weight: 500 !important;          /* 【清晰度強化】儲存格文字筆畫加實，解決細字偏灰感 */
+  color: #000000 !important;
+  line-height: 1.7;                     /* 增加行高讓多行穴位說明更清楚 */
+}
+
+/* 輔助類別：需要靠左對齊的文字格可加上 class="text-left" */
+.text-left {                        /* 文字靠左 */
+  text-align: left !important;
+  padding: 5px 10px 4px 10px !important;
+  line-height: 1.4;
+}
+em {font-style:normal; font-weight:bold; 
+color:#000080; font-size: 22px;padding:4px 10px 2px 2px;}
+/* 字體,粗字体,藍色,字大小,底色 */
+
+/* 移除最後一列儲存格的底框線，避免與表格圓角外框重疊 */
+.data-table tbody tr:last-child td,
+body.inner-page table tr:last-child td {
+  border-bottom: none;
+}
+
+/* 偶數列維持極淺灰底，方便橫向對齊閱讀 */
+.data-table tbody tr:nth-child(even),
+body.inner-page table tbody tr:nth-child(even) {
+  background-color: #f9fbfb;
+}
+
+/* 強制鎖定游標靠近表格列時不變色 */
+.data-table tr:hover,
+.data-table tbody tr:hover,
+body.inner-page table tr:hover,
+body.inner-page table tbody tr:hover {
+  background-color: inherit !important;
+}
+
+.data-table tbody tr:nth-child(even):hover,
+body.inner-page table tbody tr:nth-child(even):hover {
+  background-color: #f9fbfb !important;
+}
+
+.data-table tbody tr:nth-child(odd):hover,
+body.inner-page table tbody tr:nth-child(odd):hover {
+  background-color: #ffffff !important;
+}
+
+/* 標籤小徽章樣式 */
+.badge {
+  background-color: #ffcdd2;
+  color: #000000 !important;
+  font-weight: bold !important;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 16px;
+  border: 1px solid #e57373;
+}
+
+/* 中間雙並列表格容器 */
+.split-tables {
+  display: flex;
+  gap: 20px;                        /* 左右兩個圓角表格之間的間距 */
+  width: 100%;
+}
+
+.table-box {
+  flex: 1;                          /* 左右兩個表格各佔 50% 寬度 */
+  min-width: 0;
+}
+
+/* ==========================================================================
+   8. 首頁獨立文字區 div（穴位與心法說明區塊）
+   ========================================================================== */
+.text-content-box {
+  background-color: #ffffff;
+  border: 2px solid #4db6ac;        /* 外框線同步改為明顯中青綠框 */
+  border-radius: 10px;              /* 同步加上 10px 圓角 */
+  padding: 20px 26px;               /* 內距加寬，文字不貼邊 */
+  line-height: 1.85;                /* 行高 1.85 倍，閱讀舒適 */
+  font-size: 18px;
+  font-weight: 500;                 /* 【清晰度強化】加實文字筆畫 */
+  color: #000000 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.text-group-title {
+  font-size: 20px;
+  font-weight: bold !important;
+  color: #000000 !important;
+  border-bottom: 2px solid #80cbc4;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.text-sub-title {
+  font-size: 18px;
+  font-weight: bold !important;
+  margin-top: 10px;
+  margin-bottom: 4px;
+  color: #000000 !important;
+}
+
+/* ==========================================================================
+   9. 右下角浮動 TOP 回到頂部按鈕
+   ========================================================================== */
+.back-to-top {
+  position: fixed;                  /* 固定在螢幕右下角，不隨頁面捲動消失 */
+  right: 26px;
+  bottom: 24px;
+  background-color: #80cbc4;
+  color: #000000 !important;
+  border: 2px solid #004d40;
+  border-radius: 50px;              /* 膠囊狀大圓角按鈕 */
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: bold !important;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  z-index: 9999;                    /* 確保按鈕永遠浮在最上層 */
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.back-to-top:hover {
+  background-color: #4db6ac;
+  transform: translateY(-3px);      /* 滑鼠移過時微微上浮 */
+}
+
+/* 搜尋出現黃色 */
+mark { background-color: #fff176; color: #000000; padding: 0 2px; border-radius: 2px; }
+
+/* ==========================================================================
+   10. 窄螢幕響應式調整（視窗寬度小於 900px 時自動改為上下排列）
+   ========================================================================== */
+@media (max-width: 900px) {
+  .split-tables {
+    flex-direction: column;
+  }
+}
+
+/* 手機直式專用：上方顯示 ☰ 按鈕，下方全版為主文 */
+.mobile-menu-bar {
+  display: none; /* 電腦與平板橫式隱藏 */
+}
+
+@media (max-width: 768px) {
+  /* 頂部出現功能表按鈕列 */
+  .mobile-menu-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #00695c;
+    color: #ffffff;
+    padding: 6px 10px;
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .mobile-menu-btn {
+    background: #004d40;
+    color: #ffffff;
+    border: 1px solid #80cbc4;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  /* 原本的左側選單預設隱藏，點擊 ☰ 才浮出顯示 */
+  .sidebar, #sidebar {
+    display: none;
+    position: fixed;
+    top: 44px;
+    left: 0;
+    width: 240px;
+    height: calc(100vh - 44px);
+    z-index: 9999;
+    overflow-y: auto;
+    box-shadow: 2px 4px 12px rgba(0,0,0,0.3);
+  }
+  .sidebar.open, #sidebar.open {
+    display: block !important;
+  }
+
+  /* 下方主文區佔滿 100% 螢幕 */
+  .main-content, #mainContent, iframe {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+  }
+}

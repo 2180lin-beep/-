@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>董氏奇穴主治精選篩選系統（221 穴）</title>
+<link rel="stylesheet" href="./css/style.css" onerror="this.remove()">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background-color: #e4f2f2;
+    color: #1f2d2d;
+    font-size: 20px;
+    line-height: 1.35;
+    padding: 6px 10px;
+  }
+  .top-panel {
+    background: #ffffff;
+    border: 1px solid #9ec5c5;
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .filter-row select,
+  .filter-row input[type="text"] {
+    font-size: 18px;
+    padding: 4px 8px;
+    border: 1px solid #7aa8a8;
+    border-radius: 3px;
+    background: #f9fdfd;
+  }
+  .filter-row select {
+    min-width: 210px;
+  }
+  .filter-row input[type="text"] {
+    flex: 1;
+    min-width: 220px;
+  }
+  button {
+    font-family: inherit;
+    font-size: 16px;
+    padding: 4px 10px;
+    border: 1px solid #00695c;
+    border-radius: 3px;
+    background-color: #00796b;
+    color: #ffffff;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover {
+    background-color: #005b4f;
+  }
+  button.btn-sub {
+    background-color: #e0f2f1;
+    color: #004d40;
+    border-color: #80cbc4;
+  }
+  button.btn-sub:hover {
+    background-color: #b2dfdb;
+  }
+  button.btn-warn {
+    background-color: #fff3e0;
+    color: #bf360c;
+    border-color: #ffcc80;
+  }
+  button.btn-warn:hover {
+    background-color: #ffe0b2;
+  }
+  button.btn-picked {
+    background-color: #ffdce0;
+    color: #b71c1c;
+    border-color: #e57373;
+    font-weight: bold;
+  }
+  button.btn-picked:hover {
+    background-color: #ffcdd2;
+  }
+  .quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .quick-tags span.tag-label {
+    font-size: 16px;
+    color: #456868;
+    font-weight: bold;
+  }
+  .tag-btn {
+    font-size: 16px;
+    padding: 3px 8px;
+    background: #eef7f7;
+    color: #005a50;
+    border: 1px solid #a7cccc;
+    border-radius: 3px;
+  }
+  .tag-btn:hover {
+    background: #cce8e8;
+  }
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #d2eaea;
+    border: 1px solid #9ec5c5;
+    border-radius: 4px;
+    padding: 4px 8px;
+    margin-bottom: 6px;
+    font-size: 16px;
+  }
+  .grid-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .point-card {
+    background: #ffffff;
+    border: 1px solid #a8cccc;
+    border-left: 4px solid #00796b;
+    border-radius: 3px;
+    padding: 4px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .point-card.is-selected {
+    background: #ffebee;
+    border-color: #e57373;
+    border-left: 4px solid #d32f2f;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  .point-title {
+    font-weight: bold;
+    color: #004d40;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .point-card.is-selected .point-title {
+    color: #b71c1c;
+  }
+  .point-part {
+    font-size: 15px;
+    font-weight: normal;
+    color: #3b6363;
+    background: #e6f3f3;
+    padding: 1px 6px;
+    border-radius: 2px;
+  }
+  .point-card.is-selected .point-part {
+    background: #ffcdd2;
+    color: #8e0000;
+  }
+  .card-actions {
+    display: flex;
+    gap: 4px;
+  }
+  .card-actions button {
+    padding: 3px 8px;
+    font-size: 15px;
+  }
+  .point-desc {
+    font-size: 20px;
+    color: #222222;
+    line-height: 1.35;
+  }
+  .selected-panel {
+    background: #ffffff;
+    border: 1px solid #7aa8a8;
+    border-radius: 4px;
+    padding: 5px 8px;
+    margin-bottom: 6px;
+  }
+  .selected-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #004d40;
+  }
+  .selected-header-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .selected-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 28px;
+    align-items: center;
+  }
+  .selected-chip {
+    background: #ffebee;
+    border: 1px solid #e57373;
+    color: #b71c1c;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 17px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .selected-chip span {
+    cursor: pointer;
+    color: #c62828;
+    font-weight: bold;
+  }
+  .footer-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+    background: #d2eaea;
+    border: 1px solid #9ec5c5;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 15px;
+  }
+  .footer-tools .tool-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .modal-mask {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+  }
+  .modal-box {
+    background: #ffffff;
+    border: 2px solid #00796b;
+    border-radius: 4px;
+    padding: 12px 14px;
+    width: 92%;
+    max-width: 480px;
+  }
+  .modal-box h3 {
+    font-size: 20px;
+    color: #004d40;
+    margin-bottom: 10px;
+  }
+  .form-group {
+    margin-bottom: 8px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 3px;
+    font-weight: bold;
+  }
+  .form-group select,
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    font-size: 18px;
+    padding: 5px 8px;
+    border: 1px solid #7aa8a8;
+    border-radius: 3px;
+  }
+  .modal-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  @media (max-width: 768px) {
+    .grid-container {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="top-panel">
+    <div class="filter-row">
+      <select id="partFilter" onchange="renderList()">
+        <option value="">全部部位（一一～十十）</option>
+        <option value="一一部位（手指）">一一部位（手指）</option>
+        <option value="二二部位（手掌）">二二部位（手掌）</option>
+        <option value="三三部位（前臂）">三三部位（前臂）</option>
+        <option value="四四部位（上臂）">四四部位（上臂）</option>
+        <option value="五五部位（足趾）">五五部位（足趾）</option>
+        <option value="六六部位（足掌）">六六部位（足掌）</option>
+        <option value="七七部位（小腿）">七七部位（小腿）</option>
+        <option value="八八部位（大腿）">八八部位（大腿）</option>
+        <option value="九九部位（耳部）">九九部位（耳部）</option>
+        <option value="十十部位（頭面）">十十部位（頭面）</option>
+      </select>
+      <input type="text" id="keywordInput" placeholder="輸入穴名或主治（如：咳嗽、腰痛、五十肩、頭痛）" oninput="renderList()">
+      <button type="button" class="btn-sub" onclick="resetFilter()">清除重查</button>
+      <button type="button" onclick="openAddModal()">＋ 新增穴位</button>
+    </div>
+
+    <div class="quick-tags">
+      <span class="tag-label">快篩：</span>
+      <button type="button" class="tag-btn" onclick="quickSearch('咳嗽')">咳嗽</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('氣喘')">氣喘</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('腰痛')">腰痛</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('坐骨神經')">坐骨神經</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('五十肩')">五十肩</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('膝痛')">膝痛</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('頭痛')">頭痛</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('失眠')">失眠</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('胃')">胃腸</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('肝')">肝膽</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('心')">心臟</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('婦科')">婦科</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('背痛')">背痛</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('頭暈')">頭暈</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('眼')">眼睛</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('牙')">牙痛</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('腎')">腎臟</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('高血壓')">高血壓</button>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span id="countInfo">符合 221 筆，目前保留顯示 221 筆</span>
+    <button type="button" class="btn-sub" id="restoreHiddenBtn" onclick="restoreHidden()">↩ 恢復已剔除項目 (0)</button>
+  </div>
+
+  <div class="grid-container" id="acupointGrid"></div>
+
+  <div class="selected-panel">
+    <div class="selected-header">
+      <span>已選取穴位（點擊「＋選用」加入）：</span>
+      <div class="selected-header-btns">
+        <button type="button" class="btn-warn" onclick="clearSelected()">清空</button>
+        <button type="button" class="btn-sub" onclick="copySelectedHeaderOnly()">📋 複製抬頭（僅穴名部位）</button>
+        <button type="button" onclick="copySelectedFull()">📋 複製已選穴位（含主治）</button>
+      </div>
+    </div>
+    <div class="selected-list" id="selectedList">
+      <span style="color:#668888;font-size:16px;">尚未選取任何穴位</span>
+    </div>
+  </div>
+
+  <div class="footer-tools">
+    <div class="tool-group">
+      <span>瀏覽器記憶庫：</span>
+      <button type="button" class="btn-sub" onclick="saveToStorage()">✓ 存入記憶庫</button>
+      <button type="button" class="btn-warn" onclick="resetDefaultData()">↺ 還原內建 221 穴</button>
+    </div>
+    <div class="tool-group">
+      <input type="file" id="fileInput" accept=".json" style="display:none" onchange="importJson(event)">
+      <button type="button" class="btn-sub" onclick="document.getElementById('fileInput').click()">📂 載入外部檔</button>
+      <button type="button" class="btn-sub" onclick="exportJson()">💾 匯出備份檔</button>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="addModal">
+    <div class="modal-box">
+      <h3>＋ 新增董氏奇穴資料</h3>
+      <div class="form-group">
+        <label for="newPart">所屬部位</label>
+        <select id="newPart">
+          <option value="一一部位（手指）">一一部位（手指）</option>
+          <option value="二二部位（手掌）">二二部位（手掌）</option>
+          <option value="三三部位（前臂）">三三部位（前臂）</option>
+          <option value="四四部位（上臂）">四四部位（上臂）</option>
+          <option value="五五部位（足趾）">五五部位（足趾）</option>
+          <option value="六六部位（足掌）">六六部位（足掌）</option>
+          <option value="七七部位（小腿）">七七部位（小腿）</option>
+          <option value="八八部位（大腿）">八八部位（大腿）</option>
+          <option value="九九部位（耳部）">九九部位（耳部）</option>
+          <option value="十十部位（頭面）">十十部位（頭面）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="newName">穴位名稱</label>
+        <input type="text" id="newName" placeholder="例如：靈骨">
+      </div>
+      <div class="form-group">
+        <label for="newDesc">主治功效</label>
+        <textarea id="newDesc" rows="3" placeholder="輸入主治病症..."></textarea>
+      </div>
+      <div class="modal-btns">
+        <button type="button" class="btn-sub" onclick="closeAddModal()">取消</button>
+        <button type="button" onclick="confirmAddPoint()">確定新增</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="font-size:12px;color:#557777;margin-top:4px;text-align:center;">
+    This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+  </div>
+
+<script>
+  const DEFAULT_DATA = [{"id": 1, "part": "一一部位（手指）", "name": "大間", "desc": "心臟病、膝蓋痛、小腸氣、疝氣、眼痛。"}, {"id": 2, "part": "一一部位（手指）", "name": "小間", "desc": "支氣管炎、吐黃痰、心悸、膝蓋痛、小腸氣、角膜炎。"}, {"id": 3, "part": "一一部位（手指）", "name": "浮間", "desc": "疝氣、尿道炎、小腸氣、牙痛、胃痛。"}, {"id": 4, "part": "一一部位（手指）", "name": "外間", "desc": "疝氣、尿道炎、小腸氣、牙痛、胃脹痛。"}, {"id": 5, "part": "一一部位（手指）", "name": "中間", "desc": "心悸、胸悶、膝蓋痛、頭暈、眼花、背痛。"}, {"id": 6, "part": "一一部位（手指）", "name": "木穴", "desc": "肝火旺、脾氣躁、手掌皮膚病（富貴手）、目赤多淚、鼻塞、手汗。"}, {"id": 7, "part": "一一部位（手指）", "name": "脾腫", "desc": "脾腫大、脾炎、脾硬化、背痛、消化不良。"}, {"id": 8, "part": "一一部位（手指）", "name": "心常", "desc": "心悸、心臟病、風濕性心臟病、胸悶、胸痛。"}, {"id": 9, "part": "一一部位（手指）", "name": "木炎", "desc": "肝炎、肝腫大、肝硬化、兩脇痛、口苦、易怒。"}, {"id": 10, "part": "一一部位（手指）", "name": "還巢", "desc": "婦科子宮痛、子宮瘤、月經不調、赤白帶下、不孕症、安胎。"}, {"id": 11, "part": "一一部位（手指）", "name": "鳳巢", "desc": "子宮炎、子宮痛、輸卵管不通、不孕症、月經不調。"}, {"id": 12, "part": "一一部位（手指）", "name": "復原", "desc": "骨骼脹大、骨膜炎、筋骨痛、體虛無力。"}, {"id": 13, "part": "一一部位（手指）", "name": "木華", "desc": "肝病、脾胃病、小腿抽筋、手腳麻木。"}, {"id": 14, "part": "一一部位（手指）", "name": "三眼", "desc": "補氣血、強壯脾胃、頭暈、眼花、疲勞、一切虛證。"}, {"id": 15, "part": "一一部位（手指）", "name": "偏肩", "desc": "五十肩、肩背痛、頸項強痛、上肢舉不起。"}, {"id": 16, "part": "一一部位（手指）", "name": "太陽", "desc": "偏頭痛、頭暈、眼花、三叉神經痛、目赤腫痛。"}, {"id": 17, "part": "一一部位（手指）", "name": "人陽", "desc": "睪丸炎、疝氣、陰莖痛、攝護腺炎、小便不利。"}, {"id": 18, "part": "一一部位（手指）", "name": "地陽", "desc": "睪丸炎、疝氣、腎虧腰痛、小便淋瀝。"}, {"id": 19, "part": "一一部位（手指）", "name": "天陽", "desc": "睪丸腫痛、疝氣、少腹痛、腎虛。"}, {"id": 20, "part": "一一部位（手指）", "name": "内陰", "desc": "陰道炎、陰癢、赤白帶下、小腹痛、泌尿道感染。"}, {"id": 21, "part": "一一部位（手指）", "name": "沈陰", "desc": "子宮炎、痛經、白帶、不孕症、小腹冷痛。"}, {"id": 22, "part": "一一部位（手指）", "name": "制污", "desc": "久年惡瘡、刀傷出血不止、傷口化膿不收口、一切瘡瘍。"}, {"id": 23, "part": "一一部位（手指）", "name": "止涎", "desc": "小兒流口水、胃寒嘔吐、口角流涎、脾胃虛寒。"}, {"id": 24, "part": "一一部位（手指）", "name": "五虎", "desc": "全身骨痛、手指痛、腳趾痛、足跟痛、膝痛、類風濕關節炎。"}, {"id": 25, "part": "一一部位（手指）", "name": "婦科", "desc": "子宮炎、子宮肌瘤、痛經、月經不調、久年不孕、經閉。"}, {"id": 26, "part": "一一部位（手指）", "name": "靈陽", "desc": "高血壓、頭暈、肝陽上亢、眼壓高、偏頭痛。"}, {"id": 27, "part": "一一部位（手指）", "name": "定喘", "desc": "氣喘、支氣管炎、咳嗽痰多、胸悶呼吸不順。"}, {"id": 28, "part": "一一部位（手指）", "name": "火星上", "desc": "心悸、胸痛、頭暈、失眠、心律不整。"}, {"id": 29, "part": "一一部位（手指）", "name": "火星下", "desc": "心臟病、胸悶、肋間神經痛、心煩失眠。"}, {"id": 30, "part": "一一部位（手指）", "name": "木火", "desc": "半身不遂、中風後遺症、手腳無力、膝蓋痛、小腿酸痛。"}, {"id": 31, "part": "一一部位（手指）", "name": "指駟馬", "desc": "肋膜炎、皮膚病、青春痘、黑斑、耳鳴、鼻炎、肺病。"}, {"id": 32, "part": "一一部位（手指）", "name": "指五金", "desc": "腸炎、腹痛、魚刺卡喉、膝蓋痛、腿痛。"}, {"id": 33, "part": "一一部位（手指）", "name": "指千金", "desc": "同指五金主治，急性腸炎、腹瀉、咽喉腫痛。"}, {"id": 34, "part": "一一部位（手指）", "name": "指三重", "desc": "驅風、顏面神經麻痺、乳腺炎、乳腫大、肌肉萎縮、偏頭痛。"}, {"id": 35, "part": "一一部位（手指）", "name": "指腎", "desc": "口乾、腎虧、心臟衰弱、背痛、腰酸、耳鳴。"}, {"id": 36, "part": "一一部位（手指）", "name": "火膝", "desc": "膝蓋痛、關節炎、咽喉痛、痰多、心悸。"}, {"id": 37, "part": "一一部位（手指）", "name": "胆穴", "desc": "心驚、小兒夜哭、膽囊炎、口苦、失眠多夢。"}, {"id": 38, "part": "一一部位（手指）", "name": "二角明", "desc": "閃腰岔氣、腎痛、眉稜骨痛、鼻骨痛、眼酸痛。"}, {"id": 39, "part": "一一部位（手指）", "name": "肺心", "desc": "脊椎骨痛、頸椎痛、小腿脹痛、胸背痛。"}, {"id": 40, "part": "一一部位（手指）", "name": "心膝", "desc": "膝蓋痛、肩胛痛、頸項痛、小腿抽筋。"}, {"id": 41, "part": "一一部位（手指）", "name": "八關", "desc": "中風半身不遂、手指拘攣、五指疼痛、手麻。"}, {"id": 42, "part": "一一部位（手指）", "name": "雙靈", "desc": "肺癌、肝癌、胃癌、心臟病、腎炎、急救重病、全身無力。"}, {"id": 43, "part": "一一部位（手指）", "name": "健脾", "desc": "胃炎、胃脹、食慾不振、消化不良、腹瀉、疲倦。"}, {"id": 44, "part": "一一部位（手指）", "name": "正土", "desc": "胃痛、十二指腸潰瘍、胃下垂、腹脹、嘔吐。"}, {"id": 45, "part": "一一部位（手指）", "name": "水腰", "desc": "腎虧腰痛、坐骨神經痛、閃腰岔氣、背痛。"}, {"id": 46, "part": "一一部位（手指）", "name": "七華", "desc": "三叉神經痛、顏面神經麻痺、頭痛、牙痛、目赤。"}, {"id": 47, "part": "一一部位（手指）", "name": "三叉一", "desc": "角膜炎、眼睛疲勞、腰痛、坐骨神經痛、半身不遂。"}, {"id": 48, "part": "一一部位（手指）", "name": "三叉二", "desc": "脾腫大、胰臟炎、半身不遂、坐骨神經痛、手腳麻木。"}, {"id": 49, "part": "一一部位（手指）", "name": "三叉三", "desc": "重感冒、頭暈、坐骨神經痛、腰酸、腎盂炎、疲勞。"}, {"id": 50, "part": "二二部位（手掌）", "name": "重子", "desc": "背痛、肺炎、感冒、咳嗽、氣喘、五十肩、頸項強痛。"}, {"id": 51, "part": "二二部位（手掌）", "name": "重仙", "desc": "背痛、肺炎、退燒、心跳過速、膝蓋痛、肩背酸痛。"}, {"id": 52, "part": "二二部位（手掌）", "name": "大白", "desc": "小兒氣喘、高燒、坐骨神經痛、腰痛、頭痛、肺炎。"}, {"id": 53, "part": "二二部位（手掌）", "name": "靈骨", "desc": "坐骨神經痛、腰痛、腳痛、半身不遂、頭痛、耳鳴、肺氣不足、頻尿。"}, {"id": 54, "part": "二二部位（手掌）", "name": "上白", "desc": "眼發酸、眼角發紅、坐骨神經痛、胸下痛、脖子痛。"}, {"id": 55, "part": "二二部位（手掌）", "name": "中白", "desc": "腎臟病腰痛、腰酸、背痛、頭暈、眼散光、疲勞、坐骨神經痛。"}, {"id": 56, "part": "二二部位（手掌）", "name": "下白", "desc": "牙齒酸、肝微痛、腎虧腰痛、脊椎兩側痛、眼酸痛。"}, {"id": 57, "part": "二二部位（手掌）", "name": "腕順一", "desc": "腎虧頭痛、眼花、坐骨神經痛、腎臟炎、四肢浮腫、背痛。"}, {"id": 58, "part": "二二部位（手掌）", "name": "腕順二", "desc": "同腕順一主治，鼻出血、腎虧腰痛、耳鳴、兩腿酸軟。"}, {"id": 59, "part": "二二部位（手掌）", "name": "手解", "desc": "解暈針、藥物中毒、食物中毒、氣血錯亂、劇痛休克、下針痛。"}, {"id": 60, "part": "二二部位（手掌）", "name": "土水", "desc": "胃炎、久年胃病、手指痛、手掌痛、手腕痛、咳嗽。"}, {"id": 61, "part": "二二部位（手掌）", "name": "骨關", "desc": "坐骨神經痛、脊椎骨刺、全身骨痛、足跟痛、膝蓋痛。"}, {"id": 62, "part": "二二部位（手掌）", "name": "木關", "desc": "腰痛、肝病、兩脇痛、足跟痛、膝痛、全身關節痛。"}, {"id": 63, "part": "二二部位（手掌）", "name": "小節", "desc": "腳踝扭傷（特效）、手腕扭傷、五十肩、落枕、閃腰。"}, {"id": 64, "part": "二二部位（手掌）", "name": "分白", "desc": "眼酸痛、視力模糊、背痛、坐骨神經痛、耳鳴。"}, {"id": 65, "part": "二二部位（手掌）", "name": "內白", "desc": "腎虛腰痛、眼花、小腿痛、背痛、耳聾。"}, {"id": 66, "part": "二二部位（手掌）", "name": "外白", "desc": "坐骨神經痛、背痛、肋間神經痛、肩胛痛。"}, {"id": 67, "part": "二二部位（手掌）", "name": "水清", "desc": "偏頭痛、腎虧腰痛、小便頻數、眼酸痛、背痛。"}, {"id": 68, "part": "二二部位（手掌）", "name": "三河", "desc": "子宮炎、盆腔炎、腹膜炎、坐骨神經痛、大腿痛。"}, {"id": 69, "part": "二二部位（手掌）", "name": "三齒", "desc": "牙痛、牙周病、胃痛、消化不良、腹脹。"}, {"id": 70, "part": "二二部位（手掌）", "name": "三海", "desc": "婦科帶下、子宮肌瘤、腰痛、腿痛、腎虛。"}, {"id": 71, "part": "二二部位（手掌）", "name": "三風", "desc": "顏面神經麻痺、頭風痛、半身不遂、皮膚搔癢。"}, {"id": 72, "part": "二二部位（手掌）", "name": "三火", "desc": "心悸、胸悶、失眠、口腔潰瘍、舌痛。"}, {"id": 73, "part": "二二部位（手掌）", "name": "三毛", "desc": "支氣管炎、氣喘、過敏性鼻炎、皮膚病、毛囊炎。"}, {"id": 74, "part": "三三部位（前臂）", "name": "其門", "desc": "婦科經脈不調、赤白帶下、大便脫肛、痔瘡痛、尿道炎。"}, {"id": 75, "part": "三三部位（前臂）", "name": "其角", "desc": "同其門主治，痔瘡痛、大腸炎、骨盆腔炎、腹股溝痛。"}, {"id": 76, "part": "三三部位（前臂）", "name": "其正", "desc": "痔瘡、便秘、肛門腫痛、腸炎、下腹痛。"}, {"id": 77, "part": "三三部位（前臂）", "name": "火串", "desc": "便秘、心悸、手下臂痛、肋膜炎、脇痛。"}, {"id": 78, "part": "三三部位（前臂）", "name": "火陵", "desc": "胸悶發脹、手抽筋、心悸、肋間神經痛。"}, {"id": 79, "part": "三三部位（前臂）", "name": "火山", "desc": "心悸、胸悶、手抽筋、肩臂痛、心律不整。"}, {"id": 80, "part": "三三部位（前臂）", "name": "火腑海", "desc": "咳嗽、氣喘、感冒、鼻炎、坐骨神經痛、腿酸、貧血頭暈。"}, {"id": 81, "part": "三三部位（前臂）", "name": "手五金", "desc": "坐骨神經痛、腹痛、小腿脹痛、腳麻、咽喉痛。"}, {"id": 82, "part": "三三部位（前臂）", "name": "手千金", "desc": "同手五金主治，小腿發脹、膝蓋痛、急性腸炎。"}, {"id": 83, "part": "三三部位（前臂）", "name": "腸門", "desc": "肝火旺、腸炎腹瀉、頭暈、眼花、腹痛。"}, {"id": 84, "part": "三三部位（前臂）", "name": "肝門", "desc": "急性肝炎、肝硬化、胸悶、兩脇痛、腸炎。"}, {"id": 85, "part": "三三部位（前臂）", "name": "心門", "desc": "心臟炎、心跳過速、胸悶、乾嘔、尾骶骨痛、大腿內側痛。"}, {"id": 86, "part": "三三部位（前臂）", "name": "人士", "desc": "氣喘、手掌及手指痛、肩臂痛、背痛。"}, {"id": 87, "part": "三三部位（前臂）", "name": "地士", "desc": "氣喘、感冒、頭痛、腎虧、心臟病。"}, {"id": 88, "part": "三三部位（前臂）", "name": "天士", "desc": "氣喘、鼻炎、上臂痛、感冒、胸脹。"}, {"id": 89, "part": "三三部位（前臂）", "name": "曲陵", "desc": "抽筋、霍亂、氣喘、肘關節痛、心悸、高血壓。"}, {"id": 90, "part": "三三部位（前臂）", "name": "建力", "desc": "心臟病、胸悶、肩臂無力、呼吸困難。"}, {"id": 91, "part": "三三部位（前臂）", "name": "中力", "desc": "五十肩、上臂痛、心悸、胸痛。"}, {"id": 92, "part": "三三部位（前臂）", "name": "靈士", "desc": "肩背痛、肺氣虛、咳嗽、胸悶、手麻。"}, {"id": 93, "part": "三三部位（前臂）", "name": "神肩", "desc": "五十肩、肩關節炎、腦震盪、小腦痛。"}, {"id": 94, "part": "四四部位（上臂）", "name": "分金", "desc": "感冒、鼻炎、喉炎、扁桃腺炎、肺氣不足。"}, {"id": 95, "part": "四四部位（上臂）", "name": "後椎", "desc": "脊椎骨脫臼、脊椎骨刺、腰脊椎痛、腎臟炎、腰痛。"}, {"id": 96, "part": "四四部位（上臂）", "name": "首英", "desc": "同後椎主治，頸椎骨刺、背痛、腎虧腰痛。"}, {"id": 97, "part": "四四部位（上臂）", "name": "富頂", "desc": "疲勞、肝弱、高血壓、頭暈、頭痛、背痛。"}, {"id": 98, "part": "四四部位（上臂）", "name": "後枝", "desc": "高血壓、頭暈、頭痛、動脈硬化、頸項強痛。"}, {"id": 99, "part": "四四部位（上臂）", "name": "肩中", "desc": "膝蓋痛、皮膚病、頸項皮膚病、小兒麻痺、半身不遂、鼻出血。"}, {"id": 100, "part": "四四部位（上臂）", "name": "背面", "desc": "腹部發脹、音啞、咽喉痛、疲勞無力。"}, {"id": 101, "part": "四四部位（上臂）", "name": "人宗", "desc": "小腿痛、手痛、手臂腫痛、肝病、脾腫大、腸炎、氣喘。"}, {"id": 102, "part": "四四部位（上臂）", "name": "地宗", "desc": "能使陽萎者起死回生、心臟病、動脈硬化、糖尿病。"}, {"id": 103, "part": "四四部位（上臂）", "name": "天宗", "desc": "陰道炎、陰癢、赤白帶下、小腿痛、小兒麻痺、狐臭。"}, {"id": 104, "part": "四四部位（上臂）", "name": "雲白", "desc": "婦科陰道炎、陰癢、赤白帶下、小兒麻痺。"}, {"id": 105, "part": "四四部位（上臂）", "name": "李白", "desc": "體臭、狐臭、腳痛、小腿痛、小兒麻痺。"}, {"id": 106, "part": "四四部位（上臂）", "name": "支通", "desc": "高血壓、頭暈、疲勞、腰酸、四肢無力。"}, {"id": 107, "part": "四四部位（上臂）", "name": "落通", "desc": "高血壓、頭暈、疲勞、腰酸、四肢無力。"}, {"id": 108, "part": "四四部位（上臂）", "name": "下曲", "desc": "高血壓、坐骨神經痛、肝病、小兒麻痺、半身不遂。"}, {"id": 109, "part": "四四部位（上臂）", "name": "上曲", "desc": "小兒麻痺、坐骨神經痛、手臂痛、高血壓、小腿脹痛。"}, {"id": 110, "part": "四四部位（上臂）", "name": "水愈", "desc": "腎臟炎、腎結石、腰痛、腿酸、小便蛋白、手腕痛。"}, {"id": 111, "part": "四四部位（上臂）", "name": "正脊", "desc": "脊椎骨刺、脊椎疼痛、腰閃痛、頸椎痛。"}, {"id": 112, "part": "四四部位（上臂）", "name": "三靈", "desc": "心臟病、心律不整、胸痛、背痛、高血壓。"}, {"id": 113, "part": "五五部位（足趾）", "name": "海豹", "desc": "角膜炎、眼角紅、疝氣、大拇指痛、婦科陰道炎。"}, {"id": 114, "part": "五五部位（足趾）", "name": "木婦", "desc": "婦科赤白帶下、月經不調、經痛、子宮炎、輸卵管不通。"}, {"id": 115, "part": "五五部位（足趾）", "name": "五花", "desc": "足跟痛、腳趾痛、膝蓋痛、背痛、全身骨痛。"}, {"id": 116, "part": "五五部位（足趾）", "name": "三聖", "desc": "高血壓、頭暈、腦溢血急救、失眠、癲癇。"}, {"id": 117, "part": "六六部位（足掌）", "name": "火硬", "desc": "心悸、頭暈、子宮炎、胎衣不下、下顎骨痛、高血壓。"}, {"id": 118, "part": "六六部位（足掌）", "name": "火主", "desc": "難產、骨骼脹大、心臟病、肝病、胃病、神經衰弱、手腳痛。"}, {"id": 119, "part": "六六部位（足掌）", "name": "門金", "desc": "腸炎、胃炎、腹部發脹、盲腸炎、偏頭痛、經痛。"}, {"id": 120, "part": "六六部位（足掌）", "name": "木斗", "desc": "脾腫大、消化不良、肝病、疲勞、膽固醇過高。"}, {"id": 121, "part": "六六部位（足掌）", "name": "木留", "desc": "白血球過多、脾腫大、胃病、消化不良、三叉神經痛。"}, {"id": 122, "part": "六六部位（足掌）", "name": "六完", "desc": "止血（刀傷、流鼻血、外傷出血）、偏頭痛。"}, {"id": 123, "part": "六六部位（足掌）", "name": "水曲", "desc": "腰痛、四肢浮腫、腹脹、頸項神經痛、婦科子宮病。"}, {"id": 124, "part": "六六部位（足掌）", "name": "火連", "desc": "高血壓頭暈、心悸、胸悶、失眠、神經衰弱。"}, {"id": 125, "part": "六六部位（足掌）", "name": "火菊", "desc": "麻木、心悸、頭暈、高血壓、眼皮跳、眼花。"}, {"id": 126, "part": "六六部位（足掌）", "name": "火散", "desc": "頭痛、頭暈、腦脹、腎虧、眼角痛、背痛。"}, {"id": 127, "part": "六六部位（足掌）", "name": "水相", "desc": "腎臟炎、四肢浮腫、腰脊椎痛、白內障、失眠。"}, {"id": 128, "part": "六六部位（足掌）", "name": "水仙", "desc": "同水相主治，腎虧腰痛、小便不利、背痛。"}, {"id": 129, "part": "六六部位（足掌）", "name": "水晶", "desc": "子宮炎、子宮瘤、小腹脹痛、月經不調。"}, {"id": 130, "part": "六六部位（足掌）", "name": "花骨一", "desc": "沙眼、眼皮發癢、眼痛、怕光、流淚、頭痛、牙痛。"}, {"id": 131, "part": "六六部位（足掌）", "name": "花骨二", "desc": "手指無力、手臂痛、眼病、頭暈。"}, {"id": 132, "part": "六六部位（足掌）", "name": "花骨三", "desc": "腰痛、坐骨神經痛、脊椎骨痛、手腳麻木。"}, {"id": 133, "part": "六六部位（足掌）", "name": "花骨四", "desc": "坐骨神經痛、下腹痛、胃痛、止血、手腳發麻。"}, {"id": 134, "part": "七七部位（小腿）", "name": "正筋", "desc": "脊椎骨閃痛、腰脊椎痛、頸項筋痛、腦震盪、腦積水。"}, {"id": 135, "part": "七七部位（小腿）", "name": "正宗", "desc": "同正筋主治，強效治療頸項強痛、後頭痛、脊椎痛。"}, {"id": 136, "part": "七七部位（小腿）", "name": "正士", "desc": "肩背痛、腰痛、坐骨神經痛、頸項筋痛。"}, {"id": 137, "part": "七七部位（小腿）", "name": "搏球", "desc": "小腿轉筋（抽筋）、霍亂、腰背痛、鼻出血。"}, {"id": 138, "part": "七七部位（小腿）", "name": "一重", "desc": "甲狀腺腫大、扁桃腺炎、顏面神經麻痺、乳腺炎、肝硬化。"}, {"id": 139, "part": "七七部位（小腿）", "name": "二重", "desc": "甲狀腺腫、眼球突出、偏頭痛、肝病、脾腫大、胸膜炎。"}, {"id": 140, "part": "七七部位（小腿）", "name": "三重", "desc": "氣喘、咽喉腫痛、舌下腫、腦瘤、腦膜炎、半身不遂。"}, {"id": 141, "part": "七七部位（小腿）", "name": "四花上", "desc": "哮喘、牙痛、心悸、頭暈、心臟血管硬化、胃病、霍亂抽筋。"}, {"id": 142, "part": "七七部位（小腿）", "name": "四花中", "desc": "哮喘、眼球突出、心臟病、急性胃痛、食指痛、五十肩。"}, {"id": 143, "part": "七七部位（小腿）", "name": "四花副", "desc": "同四花中主治，心臟病、胃潰瘍、十二指腸潰瘍。"}, {"id": 144, "part": "七七部位（小腿）", "name": "四花下", "desc": "腸炎、腹脹、浮腫、磨牙、胃病、十二指腸潰瘍。"}, {"id": 145, "part": "七七部位（小腿）", "name": "腑腸", "desc": "同四花下主治，急性腸炎、腹瀉、胃腸脹氣。"}, {"id": 146, "part": "七七部位（小腿）", "name": "四花裏", "desc": "心臟病、胃病、嘔吐、心悸、霍亂抽筋。"}, {"id": 147, "part": "七七部位（小腿）", "name": "四花外", "desc": "急性腸炎、牙痛、顏面神經麻痺、肋間神經痛、偏頭痛。"}, {"id": 148, "part": "七七部位（小腿）", "name": "上唇", "desc": "唇痛、白口症、鵝口瘡、口角炎。"}, {"id": 149, "part": "七七部位（小腿）", "name": "下唇", "desc": "同上唇主治，下唇腫痛、口腔潰瘍。"}, {"id": 150, "part": "七七部位（小腿）", "name": "天皇", "desc": "胃酸過多、反胃、腎臟炎、糖尿病、小便蛋白、高血壓頭暈。"}, {"id": 151, "part": "七七部位（小腿）", "name": "腎關", "desc": "胃酸過多、倒食症、眼球歪斜、散光、五十肩、手舉不起來、背痛。"}, {"id": 152, "part": "七七部位（小腿）", "name": "地皇", "desc": "腎臟炎、四肢浮腫、糖尿病、淋病、陽痿、早洩、遺精、腰痛。"}, {"id": 153, "part": "七七部位（小腿）", "name": "人皇", "desc": "淋病、陽痿、早洩、遺精、腰脊椎痛、脖子痛、頭暈、手麻。"}, {"id": 154, "part": "七七部位（小腿）", "name": "四肢", "desc": "四肢疼痛、頸項痛、糖尿病、腎虧腰痛。"}, {"id": 155, "part": "七七部位（小腿）", "name": "光明", "desc": "眼散光、白內障、青光眼、夜盲症、視力減退、眼酸痛。"}, {"id": 156, "part": "七七部位（小腿）", "name": "足五金", "desc": "腸炎、胃痛、魚刺卡喉、咽喉腫痛、腹痛。"}, {"id": 157, "part": "七七部位（小腿）", "name": "足千金", "desc": "急性腸炎、魚骨刺喉、扁桃腺炎、咽喉腫痛、肩背痛。"}, {"id": 158, "part": "七七部位（小腿）", "name": "七虎", "desc": "鎖骨痛、胸骨痛、肋膜炎、肩背痛、頸項痛。"}, {"id": 159, "part": "七七部位（小腿）", "name": "外三關", "desc": "扁桃腺炎、喉癌、肺癌、腮腺炎、肩臂痛、各種腫瘤硬塊。"}, {"id": 160, "part": "八八部位（大腿）", "name": "通關", "desc": "心臟病、心包絡痛、心兩側痛、頭暈、眼花、心跳、胃病。"}, {"id": 161, "part": "八八部位（大腿）", "name": "通山", "desc": "心臟病、心悸、胸悶、膝蓋痛、腿痛、高血壓。"}, {"id": 162, "part": "八八部位（大腿）", "name": "通天", "desc": "心臟病、高血壓、下肢浮腫、腦貧血、頭暈、喉嚨痛。"}, {"id": 163, "part": "八八部位（大腿）", "name": "姐妹一", "desc": "子宮瘤、子宮炎、月經不調、赤白帶下、腸痛、胃出血。"}, {"id": 164, "part": "八八部位（大腿）", "name": "姐妹二", "desc": "同姐妹一主治，婦科帶下、經痛、盆腔炎。"}, {"id": 165, "part": "八八部位（大腿）", "name": "姐妹三", "desc": "同姐妹一主治，子宮肌瘤、不孕症、月經不調。"}, {"id": 166, "part": "八八部位（大腿）", "name": "感冒一", "desc": "重感冒、發燒、發冷、頭痛、流鼻水、全身酸痛。"}, {"id": 167, "part": "八八部位（大腿）", "name": "感冒二", "desc": "同感冒一主治，感冒咳嗽、咽喉痛、鼻塞。"}, {"id": 168, "part": "八八部位（大腿）", "name": "通腎", "desc": "陽痿、早洩、腎臟炎、糖尿病、膀胱炎、婦科赤白帶、口乾。"}, {"id": 169, "part": "八八部位（大腿）", "name": "通胃", "desc": "胃潰瘍、胃炎、腎臟炎、四肢浮腫、背痛、疲勞。"}, {"id": 170, "part": "八八部位（大腿）", "name": "通背", "desc": "腰酸背痛、腎臟炎、子宮炎、月經不調、喉嚨痛。"}, {"id": 171, "part": "八八部位（大腿）", "name": "明黃", "desc": "肝硬化、肝炎、骨膜炎、腰酸、眼昏、消化不良、疲勞。"}, {"id": 172, "part": "八八部位（大腿）", "name": "天黃", "desc": "肝硬化、肝炎、高血壓、頭暈、膽囊炎、黃疸。"}, {"id": 173, "part": "八八部位（大腿）", "name": "其黃", "desc": "黃疸、膽囊炎、肝炎、兩脇痛、消化不良。"}, {"id": 174, "part": "八八部位（大腿）", "name": "火枝", "desc": "黃疸、肝膽病、頭暈、眼花、背痛。"}, {"id": 175, "part": "八八部位（大腿）", "name": "火全", "desc": "肝炎、膽囊炎、脊椎痛、頭暈、眼昏。"}, {"id": 176, "part": "八八部位（大腿）", "name": "駟馬中", "desc": "肋痛、背痛、肺病、皮膚病、青春痘、鼻炎、耳鳴、耳聾。"}, {"id": 177, "part": "八八部位（大腿）", "name": "駟馬上", "desc": "同駟馬中主治，過敏性鼻炎、氣喘、牛皮癬、濕疹。"}, {"id": 178, "part": "八八部位（大腿）", "name": "駟馬下", "desc": "同駟馬中主治，肺氣虛、皮膚搔癢、面癱、耳鳴。"}, {"id": 179, "part": "八八部位（大腿）", "name": "下泉", "desc": "顏面神經麻痺、面肌抽搐、半身不遂、頸項痛。"}, {"id": 180, "part": "八八部位（大腿）", "name": "中泉", "desc": "同下泉主治，口眼歪斜、三叉神經痛、頭暈。"}, {"id": 181, "part": "八八部位（大腿）", "name": "上泉", "desc": "同下泉主治，面癱、偏頭痛、手臂無力。"}, {"id": 182, "part": "八八部位（大腿）", "name": "金前下", "desc": "肺弱、氣喘、胸悶、過敏性皮膚病、感冒。"}, {"id": 183, "part": "八八部位（大腿）", "name": "金前上", "desc": "癲癇、頭痛、肝弱、過敏症、鼻炎。"}, {"id": 184, "part": "八八部位（大腿）", "name": "中九里", "desc": "背痛、腰痛、腰脊椎痛、半身不遂、神經麻痺、頭暈、眼脹。"}, {"id": 185, "part": "八八部位（大腿）", "name": "上九里", "desc": "心臟病、腎虧、手臂痛、眼痛、背痛。"}, {"id": 186, "part": "八八部位（大腿）", "name": "下九里", "desc": "背痛、腿痛、坐骨神經痛、麻木不仁。"}, {"id": 187, "part": "八八部位（大腿）", "name": "解穴", "desc": "解暈針、氣血錯亂、全身劇痛、跌打損傷氣血瘀滯。"}, {"id": 188, "part": "八八部位（大腿）", "name": "失音", "desc": "喉炎、聲帶水腫、聲音沙啞、失音說不出話、扁桃腺炎。"}, {"id": 189, "part": "九九部位（耳部）", "name": "耳環", "desc": "解酒、嘔吐、暈車暈船、高血壓、中暑。"}, {"id": 190, "part": "九九部位（耳部）", "name": "木耳", "desc": "肝病、肝硬化、肝腫大、脾腫大、兩脇痛。"}, {"id": 191, "part": "九九部位（耳部）", "name": "火耳", "desc": "心臟病、心悸、胸悶、膝蓋痛、四肢無力。"}, {"id": 192, "part": "九九部位（耳部）", "name": "土耳", "desc": "神經衰弱、紅血球過多、發燒、糖尿病、胃病。"}, {"id": 193, "part": "九九部位（耳部）", "name": "金耳", "desc": "肺弱、坐骨神經痛、背痛、過敏性皮膚病。"}, {"id": 194, "part": "九九部位（耳部）", "name": "水耳", "desc": "腎虧、雙膝痛、兩臂痛、耳鳴、重聽。"}, {"id": 195, "part": "九九部位（耳部）", "name": "耳背", "desc": "喉蛾（扁桃腺炎）、喉癌、偏頭痛、高血壓、皮膚病。"}, {"id": 196, "part": "九九部位（耳部）", "name": "耳三", "desc": "霍亂、偏頭痛、感冒、扁桃腺炎、高血壓。"}, {"id": 197, "part": "十十部位（頭面）", "name": "正會", "desc": "四肢顫抖、五官不正、半身不遂、小兒驚風、神經衰弱、失眠。"}, {"id": 198, "part": "十十部位（頭面）", "name": "州圓", "desc": "半身不遂、四肢無力、心臟衰弱、氣喘、坐骨神經痛。"}, {"id": 199, "part": "十十部位（頭面）", "name": "州昆", "desc": "同州圓主治，偏癱、頭暈、體虛無力。"}, {"id": 200, "part": "十十部位（頭面）", "name": "州崙", "desc": "同州圓主治，腦腫瘤、腦積水、半身不遂。"}, {"id": 201, "part": "十十部位（頭面）", "name": "前會", "desc": "頭暈、眼花、腦脹、神經衰弱、失眠、休克昏迷。"}, {"id": 202, "part": "十十部位（頭面）", "name": "後會", "desc": "骨結核、頭痛、頭暈、脊椎骨痛、腦震盪。"}, {"id": 203, "part": "十十部位（頭面）", "name": "總樞", "desc": "嘔吐、五臟六腑皆虛、脖子痛、心臟衰弱、霍亂、失語。"}, {"id": 204, "part": "十十部位（頭面）", "name": "鎮靜", "desc": "神經錯亂、四肢發抖、兩腿酸軟、失眠、小兒夜啼。"}, {"id": 205, "part": "十十部位（頭面）", "name": "上里", "desc": "頭痛、頭暈、眼花、視力減退、眉稜骨痛。"}, {"id": 206, "part": "十十部位（頭面）", "name": "四腑二", "desc": "頭暈、眼花、高血壓、眉稜骨痛、鼻塞。"}, {"id": 207, "part": "十十部位（頭面）", "name": "四腑一", "desc": "同四腑二主治，頭痛、眼酸痛、神經衰弱。"}, {"id": 208, "part": "十十部位（頭面）", "name": "正本", "desc": "過敏性鼻炎、鼻蓄膿、鼻竇炎、鼻塞、頭痛。"}, {"id": 209, "part": "十十部位（頭面）", "name": "馬金水", "desc": "腎結石、閃腰岔氣、腎臟炎、鼻炎、頭暈。"}, {"id": 210, "part": "十十部位（頭面）", "name": "馬快水", "desc": "膀胱結石、小便不通、尿道炎、腎臟炎、腰痛。"}, {"id": 211, "part": "十十部位（頭面）", "name": "腑快", "desc": "腹脹、腹痛、疝氣、膀胱炎、小便頻數。"}, {"id": 212, "part": "十十部位（頭面）", "name": "六快", "desc": "尿道結石、小便刺痛、尿道炎、腎虧腰痛。"}, {"id": 213, "part": "十十部位（頭面）", "name": "七快", "desc": "面癱、臉部無力、肺弱、五臟虛損。"}, {"id": 214, "part": "十十部位（頭面）", "name": "木枝", "desc": "肝膽病、兩脇痛、夜盲、眼花、脾氣暴躁。"}, {"id": 215, "part": "十十部位（頭面）", "name": "水通", "desc": "風濕病、疲勞、頭暈、眼花、腎虧、腎臟性氣喘、閃腰岔氣。"}, {"id": 216, "part": "十十部位（頭面）", "name": "水金", "desc": "咳嗽、氣喘、打嗝、腹脹、嘔吐、乾霍亂、喉嚨有痰。"}, {"id": 217, "part": "十十部位（頭面）", "name": "玉火", "desc": "坐骨神經痛、肩臂痛、膝蓋痛、四肢痛、臉頰痛。"}, {"id": 218, "part": "十十部位（頭面）", "name": "鼻翼", "desc": "眉稜骨痛、頭暈、眼花、坐骨神經痛、半身不遂、全身酸痛、舌痛。"}, {"id": 219, "part": "十十部位（頭面）", "name": "州火", "desc": "腰痛、心悸、風濕病、半身不遂。"}, {"id": 220, "part": "十十部位（頭面）", "name": "州金", "desc": "腰痛、坐骨神經痛、風濕關節痛、肺氣虛。"}, {"id": 221, "part": "十十部位（頭面）", "name": "州水", "desc": "腰脊椎骨痛、下肢麻木、腎虧腰痛。"}];
+
+  const STORAGE_KEY = "dongshi_221_acupoints_v1";
+  let acupoints = [];
+  let hiddenIds = new Set();
+  let selectedIds = [];
+function renderList()
+  function init() {
+    try {
+      if (window.frameElement) {
+        window.frameElement.style.width = "100%";
+        window.frameElement.style.maxWidth = "100%";
+        if (window.frameElement.parentElement) {
+          window.frameElement.parentElement.style.maxWidth = "100%";
+          window.frameElement.parentElement.style.paddingLeft = "0px";
+          window.frameElement.parentElement.style.paddingRight = "0px";
+        }
+      }
+    } catch (e) {}
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          acupoints = parsed;
+        } else {
+          acupoints = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+      } catch (e) {
+        acupoints = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    } else {
+      acupoints = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+    renderList();
+  }
+
+  function renderList() {
+    const partVal = document.getElementById("partFilter").value;
+    const kw = document.getElementById("keywordInput").value.trim().toLowerCase();
+    const grid = document.getElementById("acupointGrid");
+
+    const matched = acupoints.filter(item => {
+      const matchPart = !partVal || item.part === partVal;
+      const matchKw = !kw || item.name.toLowerCase().includes(kw) || item.desc.toLowerCase().includes(kw) || item.part.includes(kw);
+      return matchPart && matchKw;
+    });
+
+    const visible = matched.filter(item => !hiddenIds.has(item.id));
+
+    document.getElementById("countInfo").textContent = `符合 ${matched.length} 筆，目前保留顯示 ${visible.length} 筆`;
+    document.getElementById("restoreHiddenBtn").textContent = `↩ 恢復已剔除項目 (${hiddenIds.size})`;
+
+    if (visible.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1;background:#fff;padding:10px;border:1px solid #9ec5c5;">查無符合條件的穴位，請嘗試其他關鍵字或點擊「清除重查」。</div>`;
+      return;
+    }
+
+const highlight = (text) => {
+      if (!kw) return text;
+      const safeKw = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return text.replace(new RegExp(`(${safeKw})`, 'gi'), '<mark style="background:#fff176;padding:0 2px;border-radius:2px;">$1</mark>');
+    };
+
+    grid.innerHTML = visible.map(item => {
+      const isSel = selectedIds.includes(item.id);
+      const shortPart = item.part.replace(/（.*）/, '');
+      return `
+        <div class="point-card ${isSel ? 'is-selected' : ''}">
+          <div class="card-top">
+            <div class="point-title">
+              <span>${highlight(item.name)}</span><span class="point-part">${shortPart}</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="${isSel ? 'btn-picked' : ''}" onclick="toggleSelect(${item.id})">${isSel ? '✓ 已選' : '＋ 選用'}</button>
+              <button type="button" class="btn-warn" title="暫時剔除此穴" onclick="hidePoint(${item.id})">刪</button>
+            </div>
+          </div>
+          <div class="point-desc">${highlight(item.desc)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function quickSearch(word) {
+    document.getElementById("keywordInput").value = word;
+    renderList();
+  }
+
+  function resetFilter() {
+    document.getElementById("partFilter").value = "";
+    document.getElementById("keywordInput").value = "";
+    renderList();
+  }
+
+  function hidePoint(id) {
+    hiddenIds.add(id);
+    renderList();
+  }
+
+  function restoreHidden() {
+    hiddenIds.clear();
+    renderList();
+  }
+
+  function toggleSelect(id) {
+    const idx = selectedIds.indexOf(id);
+    if (idx === -1) {
+      selectedIds.push(id);
+    } else {
+      selectedIds.splice(idx, 1);
+    }
+    renderList();
+    renderSelected();
+  }
+
+  function renderSelected() {
+    const box = document.getElementById("selectedList");
+    if (selectedIds.length === 0) {
+      box.innerHTML = `<span style="color:#668888;font-size:16px;">尚未選取任何穴位</span>`;
+      return;
+    }
+    box.innerHTML = selectedIds.map(id => {
+      const pt = acupoints.find(p => p.id === id);
+      if (!pt) return "";
+      return `<div class="selected-chip">${pt.name} <span onclick="toggleSelect(${id})">×</span></div>`;
+    }).join("");
+  }
+
+  function clearSelected() {
+    selectedIds = [];
+    renderList();
+    renderSelected();
+  }
+
+  function writeClipboard(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert(successMsg);
+      }).catch(() => {
+        prompt("請按 Ctrl+C 複製以下內容：", text);
+      });
+    } else {
+      prompt("請按 Ctrl+C 複製以下內容：", text);
+    }
+  }
+
+  function copySelectedHeaderOnly() {
+    if (selectedIds.length === 0) {
+      alert("請先選取穴位！");
+      return;
+    }
+    const text = selectedIds.map(id => {
+      const pt = acupoints.find(p => p.id === id);
+      return pt ? `${pt.name}（${pt.part}）` : "";
+    }).filter(Boolean).join("、");
+
+    writeClipboard(text, "已複製選取穴位的抬頭（穴名與部位）！");
+  }
+
+  function copySelectedFull() {
+    if (selectedIds.length === 0) {
+      alert("請先選取穴位！");
+      return;
+    }
+    const text = selectedIds.map(id => {
+      const pt = acupoints.find(p => p.id === id);
+      return pt ? `【${pt.name}】（${pt.part}）：${pt.desc}` : "";
+    }).filter(Boolean).join("\n");
+
+    writeClipboard(text, "已複製選取的穴位與主治到剪貼簿！");
+  }
+
+  function openAddModal() {
+    document.getElementById("newName").value = "";
+    document.getElementById("newDesc").value = "";
+    document.getElementById("addModal").style.display = "flex";
+  }
+
+  function closeAddModal() {
+    document.getElementById("addModal").style.display = "none";
+  }
+
+  function confirmAddPoint() {
+    const part = document.getElementById("newPart").value;
+    const name = document.getElementById("newName").value.trim();
+    const desc = document.getElementById("newDesc").value.trim();
+    if (!name || !desc) {
+      alert("請輸入穴位名稱與主治功效！");
+      return;
+    }
+    const maxId = acupoints.reduce((m, p) => Math.max(m, p.id), 0);
+    acupoints.unshift({ id: maxId + 1, part, name, desc });
+    saveToStorage(true);
+    closeAddModal();
+    renderList();
+  }
+
+  function saveToStorage(silent = false) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(acupoints));
+    if (!silent) alert("已成功存入瀏覽器記憶庫！");
+  }
+
+  function resetDefaultData() {
+    if (!confirm("確定要還原為內建 221 穴嗎？自行新增的項目將會被清除。")) return;
+    acupoints = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    hiddenIds.clear();
+    selectedIds = [];
+    localStorage.removeItem(STORAGE_KEY);
+    renderList();
+    renderSelected();
+    alert("已還原內建 221 穴！");
+  }
+
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(acupoints, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `董氏奇穴資料_${acupoints.length}穴.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importJson(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (Array.isArray(data) && data.length > 0 && data[0].name) {
+          acupoints = data.map((item, idx) => ({
+            id: item.id || idx + 1,
+            part: item.part || "一一部位（手指）",
+            name: item.name,
+            desc: item.desc || item.indication || ""
+          }));
+          saveToStorage(true);
+          renderList();
+          alert(`成功載入 ${acupoints.length} 筆穴位資料！`);
+        } else {
+          alert("檔案格式不符，請確認為正確的穴位 JSON 檔。");
+        }
+      } catch (err) {
+        alert("讀取失敗，檔案內容不是有效的 JSON 格式。");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  init();
+</script>
+<script src="./js/main.js" onerror="this.remove()"></script>
+</body>
+</html>

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>董氏奇穴主治精選篩選系統（65 穴）</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background-color: #e4f2f2;
+    color: #1f2d2d;
+    font-size: 20px;
+    line-height: 1.35;
+    padding: 6px 10px;
+  }
+
+  .top-panel {
+    background: #ffffff;
+    border: 1px solid #9ec5c5;
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .filter-row select,
+  .filter-row input[type="text"] {
+    font-size: 18px;
+    padding: 4px 8px;
+    border: 1px solid #7aa8a8;
+    border-radius: 3px;
+    background: #f9fdfd;
+  }
+  .filter-row select {
+    min-width: 210px;
+  }
+  .filter-row input[type="text"] {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 16px;
+    padding: 4px 10px;
+    border: 1px solid #00695c;
+    border-radius: 3px;
+    background-color: #00796b;
+    color: #ffffff;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover {
+    background-color: #005b4f;
+  }
+  button.btn-sub {
+    background-color: #e0f2f1;
+    color: #004d40;
+    border-color: #80cbc4;
+  }
+  button.btn-sub:hover {
+    background-color: #b2dfdb;
+  }
+  button.btn-warn {
+    background-color: #fff3e0;
+    color: #bf360c;
+    border-color: #ffcc80;
+  }
+  button.btn-warn:hover {
+    background-color: #ffe0b2;
+  }
+  /* 已選取按鈕與標籤專用粉紅標示色 */
+  button.btn-picked {
+    background-color: #ffdce0;
+    color: #b71c1c;
+    border-color: #e57373;
+    font-weight: bold;
+  }
+  button.btn-picked:hover {
+    background-color: #ffcdd2;
+  }
+
+  .quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .quick-tags span.tag-label {
+    font-size: 16px;
+    color: #456868;
+    font-weight: bold;
+  }
+  .tag-btn {
+    font-size: 16px;
+    padding: 3px 8px;
+    background: #eef7f7;
+    color: #005a50;
+    border: 1px solid #a7cccc;
+    border-radius: 3px;
+  }
+  .tag-btn:hover {
+    background: #cce8e8;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #d2eaea;
+    border: 1px solid #9ec5c5;
+    border-radius: 4px;
+    padding: 4px 8px;
+    margin-bottom: 6px;
+    font-size: 16px;
+  }
+
+  .grid-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .point-card {
+    background: #ffffff;
+    border: 1px solid #a8cccc;
+    border-left: 4px solid #00796b;
+    border-radius: 3px;
+    padding: 4px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  /* 被選取卡片顯示淺粉紅底色與紅邊框（與下方已選標籤同色系） */
+  .point-card.is-selected {
+    background: #ffebee;
+    border-color: #e57373;
+    border-left: 4px solid #d32f2f;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  .point-title {
+    font-weight: bold;
+    color: #004d40;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .point-card.is-selected .point-title {
+    color: #b71c1c;
+  }
+  .point-part {
+    font-size: 15px;
+    font-weight: normal;
+    color: #3b6363;
+    background: #e6f3f3;
+    padding: 1px 6px;
+    border-radius: 2px;
+  }
+  .point-card.is-selected .point-part {
+    background: #ffcdd2;
+    color: #8e0000;
+  }
+  .card-actions {
+    display: flex;
+    gap: 4px;
+  }
+  .card-actions button {
+    padding: 3px 8px;
+    font-size: 15px;
+  }
+  .point-desc {
+    font-size: 20px;
+    color: #222222;
+    line-height: 1.35;
+  }
+
+  .selected-panel {
+    background: #ffffff;
+    border: 1px solid #7aa8a8;
+    border-radius: 4px;
+    padding: 5px 8px;
+    margin-bottom: 6px;
+  }
+  .selected-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #004d40;
+  }
+  .selected-header-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .selected-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 28px;
+    align-items: center;
+  }
+  /* 已選取標籤：淺粉紅底 + 紅色框線 */
+  .selected-chip {
+    background: #ffebee;
+    border: 1px solid #e57373;
+    color: #b71c1c;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 17px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .selected-chip span {
+    cursor: pointer;
+    color: #c62828;
+    font-weight: bold;
+  }
+
+  .footer-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+    background: #d2eaea;
+    border: 1px solid #9ec5c5;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 15px;
+  }
+  .footer-tools .tool-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .modal-mask {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+  }
+  .modal-box {
+    background: #ffffff;
+    border: 2px solid #00796b;
+    border-radius: 4px;
+    padding: 12px 14px;
+    width: 92%;
+    max-width: 480px;
+  }
+  .modal-box h3 {
+    font-size: 20px;
+    color: #004d40;
+    margin-bottom: 10px;
+  }
+  .form-group {
+    margin-bottom: 8px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 3px;
+    font-weight: bold;
+  }
+  .form-group select,
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    font-size: 18px;
+    padding: 5px 8px;
+    border: 1px solid #7aa8a8;
+    border-radius: 3px;
+  }
+  .modal-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  @media (max-width: 768px) {
+    .grid-container {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="top-panel">
+    <div class="filter-row">
+      <select id="partFilter" onchange="renderList()">
+        <option value="">全部部位（一一～十十）</option>
+        <option value="一一部位（手指）">一一部位（手指）</option>
+        <option value="二二部位（手掌）">二二部位（手掌）</option>
+        <option value="三三部位（前臂）">三三部位（前臂）</option>
+        <option value="四四部位（上臂）">四四部位（上臂）</option>
+        <option value="五五部位（足趾）">五五部位（足趾）</option>
+        <option value="六六部位（足掌）">六六部位（足掌）</option>
+        <option value="七七部位（小腿）">七七部位（小腿）</option>
+        <option value="八八部位（大腿）">八八部位（大腿）</option>
+        <option value="九九部位（耳部）">九九部位（耳部）</option>
+        <option value="十十部位（頭面）">十十部位（頭面）</option>
+      </select>
+      <input type="text" id="keywordInput" placeholder="輸入穴名或主治（如：咳嗽、腰痛、五十肩、頭痛）" oninput="renderList()">
+      <button type="button" class="btn-sub" onclick="resetFilter()">清除重查</button>
+      <button type="button" onclick="openAddModal()">＋ 新增穴位</button>
+    </div>
+
+    <div class="quick-tags">
+      <span class="tag-label">快篩：</span>
+      <button type="button" class="tag-btn" onclick="quickSearch('咳嗽')">咳嗽</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('氣喘')">氣喘</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('腰痛')">腰痛</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('坐骨神經')">坐骨神經</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('五十肩')">五十肩</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('膝痛')">膝痛</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('頭痛')">頭痛</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('失眠')">失眠</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('胃')">胃腸</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('肝')">肝膽</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('心')">心臟</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('婦科')">婦科</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('背痛')">背痛</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('頭暈')">頭暈</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('眼')">眼睛</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('牙')">牙痛</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('腎')">腎臟</button>
+      <button type="button" class="tag-btn" onclick="quickSearch('高血壓')">高血壓</button>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span id="countInfo">符合 65 筆，目前保留顯示 65 筆</span>
+    <button type="button" class="btn-sub" id="restoreHiddenBtn" onclick="restoreHidden()">↩ 恢復已剔除項目 (0)</button>
+  </div>
+
+  <div class="grid-container" id="acupointGrid"></div>
+
+  <div class="selected-panel">
+    <div class="selected-header">
+      <span>已選取穴位（點擊「＋選用」加入）：</span>
+      <div class="selected-header-btns">
+        <button type="button" class="btn-warn" onclick="clearSelected()">清空</button>
+        <button type="button" class="btn-sub" onclick="copySelectedHeaderOnly()">📋 複製抬頭（僅穴名部位）</button>
+        <button type="button" onclick="copySelectedFull()">📋 複製已選穴位（含主治）</button>
+      </div>
+    </div>
+    <div class="selected-list" id="selectedList">
+      <span style="color:#668888;font-size:16px;">尚未選取任何穴位</span>
+    </div>
+  </div>
+
+  <div class="footer-tools">
+    <div class="tool-group">
+      <span>瀏覽器記憶庫：</span>
+      <button type="button" class="btn-sub" onclick="saveToStorage()">✓ 存入記憶庫</button>
+      <button type="button" class="btn-warn" onclick="resetDefaultData()">↺ 還原內建 65 穴</button>
+    </div>
+    <div class="tool-group">
+      <input type="file" id="fileInput" accept=".json" style="display:none" onchange="importJson(event)">
+      <button type="button" class="btn-sub" onclick="document.getElementById('fileInput').click()">📂 載入外部檔</button>
+      <button type="button" class="btn-sub" onclick="exportJson()">💾 匯出子資料夾檔</button>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="addModal">
+    <div class="modal-box">
+      <h3>＋ 新增董氏奇穴資料</h3>
+      <div class="form-group">
+        <label for="newPart">所屬部位</label>
+        <select id="newPart">
+          <option value="一一部位（手指）">一一部位（手指）</option>
+          <option value="二二部位（手掌）">二二部位（手掌）</option>
+          <option value="三三部位（前臂）">三三部位（前臂）</option>
+          <option value="四四部位（上臂）">四四部位（上臂）</option>
+          <option value="五五部位（足趾）">五五部位（足趾）</option>
+          <option value="六六部位（足掌）">六六部位（足掌）</option>
+          <option value="七七部位（小腿）">七七部位（小腿）</option>
+          <option value="八八部位（大腿）">八八部位（大腿）</option>
+          <option value="九九部位（耳部）">九九部位（耳部）</option>
+          <option value="十十部位（頭面）">十十部位（頭面）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="newName">穴位名稱</label>
+        <input type="text" id="newName" placeholder="例如：靈骨">
+      </div>
+      <div class="form-group">
+        <label for="newDesc">主治功效</label>
+        <textarea id="newDesc" rows="3" placeholder="輸入主治病症..."></textarea>
+      </div>
+      <div class="modal-btns">
+        <button type="button" class="btn-sub" onclick="closeAddModal()">取消</button>
+        <button type="button" onclick="confirmAddPoint()">確定新增</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="font-size:12px;color:#557777;margin-top:4px;text-align:center;">
+    This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+  </div>
+
+<script>
+  const DEFAULT_DATA = [
+    { id: 1, part: "一一部位（手指）", name: "大間", desc: "心臟病、膝蓋痛、小腸氣、疝氣、眼痛。" },
+    { id: 2, part: "一一部位（手指）", name: "小間", desc: "支氣管炎、吐黃痰、心悸、膝蓋痛、小腸氣、角膜炎。" },
+    { id: 3, part: "一一部位（手指）", name: "浮間", desc: "疝氣、尿道炎、小腸氣、牙痛、胃痛。" },
+    { id: 4, part: "一一部位（手指）", name: "外間", desc: "疝氣、尿道炎、小腸氣、牙痛、胃脹痛。" },
+    { id: 5, part: "一一部位（手指）", name: "中間", desc: "心悸、胸悶、膝蓋痛、頭暈、眼花、背痛。" },
+    { id: 6, part: "一一部位（手指）", name: "木穴", desc: "肝火旺、脾氣躁、手掌皮膚病（富貴手）、目赤多淚、鼻塞。" },
+    { id: 7, part: "一一部位（手指）", name: "還巢", desc: "婦科子宮痛、子宮瘤、月經不調、赤白帶下、不孕症、安胎。" },
+    { id: 8, part: "一一部位（手指）", name: "婦科", desc: "子宮炎、子宮肌瘤、痛經、月經不調、久年不孕、經閉。" },
+    { id: 9, part: "一一部位（手指）", name: "制污", desc: "久年惡瘡、刀傷出血不止、傷口化膿不收口、一切瘡瘍。" },
+    { id: 10, part: "一一部位（手指）", name: "五虎", desc: "全身骨痛、手指痛、腳趾痛、足跟痛、膝痛、類風濕關節炎。" },
+
+    { id: 11, part: "二二部位（手掌）", name: "重子", desc: "背痛、肺炎、感冒、咳嗽、氣喘、五十肩、頸項強痛。" },
+    { id: 12, part: "二二部位（手掌）", name: "重仙", desc: "背痛、肺炎、退燒、心跳過速、膝蓋痛、肩背酸痛。" },
+    { id: 13, part: "二二部位（手掌）", name: "大白", desc: "小兒氣喘、高燒、坐骨神經痛、腰痛、頭痛、肺炎。" },
+    { id: 14, part: "二二部位（手掌）", name: "靈骨", desc: "坐骨神經痛、腰痛、腳痛、半身不遂、頭痛、耳鳴、肺氣不足。" },
+    { id: 15, part: "二二部位（手掌）", name: "上白", desc: "眼發酸、眼角發紅、坐骨神經痛、胸下痛、脖子痛。" },
+    { id: 16, part: "二二部位（手掌）", name: "中白", desc: "腎臟病腰痛、腰酸、背痛、頭暈、眼散光、疲勞、坐骨神經痛。" },
+    { id: 17, part: "二二部位（手掌）", name: "下白", desc: "牙齒酸、肝微痛、腎虧腰痛、脊椎兩側痛、眼酸痛。" },
+    { id: 18, part: "二二部位（手掌）", name: "腕順一", desc: "腎虧頭痛、眼花、坐骨神經痛、腎臟炎、四肢浮腫、背痛。" },
+
+    { id: 19, part: "三三部位（前臂）", name: "其門", desc: "婦科經脈不調、赤白帶下、大便脫肛、痔瘡痛、尿道炎。" },
+    { id: 20, part: "三三部位（前臂）", name: "其角", desc: "同其門主治，痔瘡痛、大腸炎、骨盆腔炎、腹股溝痛。" },
+    { id: 21, part: "三三部位（前臂）", name: "其正", desc: "痔瘡、便秘、肛門腫痛、腸炎、下腹痛。" },
+    { id: 22, part: "三三部位（前臂）", name: "火串", desc: "便秘、心悸、手下臂痛、肋膜炎、脇痛。" },
+    { id: 23, part: "三三部位（前臂）", name: "火陵", desc: "胸悶發脹、手抽筋、心悸、肋間神經痛。" },
+    { id: 24, part: "三三部位（前臂）", name: "火山", desc: "心悸、胸悶、手抽筋、肩臂痛、心律不整。" },
+    { id: 25, part: "三三部位（前臂）", name: "腸門", desc: "肝火旺、腸炎腹瀉、頭暈、眼花、腹痛。" },
+    { id: 26, part: "三三部位（前臂）", name: "肝門", desc: "急性肝炎、肝硬化、胸悶、兩脇痛、腸炎。" },
+
+    { id: 27, part: "四四部位（上臂）", name: "肩中", desc: "膝蓋痛、皮膚病、頸項皮膚病、小兒麻痺、半身不遂、鼻出血。" },
+    { id: 28, part: "四四部位（上臂）", name: "雲白", desc: "婦科陰道炎、陰癢、赤白帶下、小兒麻痺。" },
+    { id: 29, part: "四四部位（上臂）", name: "李白", desc: "體臭、狐臭、腳痛、小腿痛、小兒麻痺。" },
+    { id: 30, part: "四四部位（上臂）", name: "正脊", desc: "脊椎骨刺、脊椎疼痛、腰閃痛、頸椎痛。" },
+
+    { id: 31, part: "五五部位（足趾）", name: "海豹", desc: "角膜炎、眼角紅、疝氣、大拇指痛、婦科陰道炎。" },
+    { id: 32, part: "五五部位（足趾）", name: "木婦", desc: "婦科赤白帶下、月經不調、經痛、子宮炎、輸卵管不通。" },
+
+    { id: 33, part: "六六部位（足掌）", name: "火硬", desc: "心悸、頭暈、子宮炎、胎衣不下、下顎骨痛、高血壓。" },
+    { id: 34, part: "六六部位（足掌）", name: "火主", desc: "難產、骨骼脹大、心臟病、肝病、胃病、神經衰弱、手腳痛。" },
+    { id: 35, part: "六六部位（足掌）", name: "門金", desc: "腸炎、胃炎、腹部發脹、盲腸炎、偏頭痛、經痛。" },
+    { id: 36, part: "六六部位（足掌）", name: "木斗", desc: "脾腫大、消化不良、肝病、疲勞、膽固醇過高。" },
+    { id: 37, part: "六六部位（足掌）", name: "木留", desc: "白血球過多、脾腫大、胃病、消化不良、三叉神經痛。" },
+    { id: 38, part: "六六部位（足掌）", name: "水曲", desc: "腰痛、四肢浮腫、腹脹、頸項神經痛、婦科子宮病。" },
+
+    { id: 39, part: "七七部位（小腿）", name: "正筋", desc: "脊椎骨閃痛、腰脊椎痛、頸項筋痛、腦震盪、腦積水。" },
+    { id: 40, part: "七七部位（小腿）", name: "正宗", desc: "同正筋主治，強效治療頸項強痛、後頭痛、脊椎痛。" },
+    { id: 41, part: "七七部位（小腿）", name: "一重", desc: "甲狀腺腫大、扁桃腺炎、顏面神經麻痺、乳腺炎、肝硬化。" },
+    { id: 42, part: "七七部位（小腿）", name: "二重", desc: "甲狀腺腫、眼球突出、偏頭痛、肝病、脾腫大、胸膜炎。" },
+    { id: 43, part: "七七部位（小腿）", name: "三重", desc: "氣喘、咽喉腫痛、舌下腫、腦瘤、腦膜炎、半身不遂。" },
+    { id: 44, part: "七七部位（小腿）", name: "四花上", desc: "哮喘、牙痛、心悸、頭暈、心臟血管硬化、胃病、霍亂抽筋。" },
+    { id: 45, part: "七七部位（小腿）", name: "四花中", desc: "哮喘、眼球突出、心臟病、急性胃痛、食指痛、五十肩。" },
+    { id: 46, part: "七七部位（小腿）", name: "四花下", desc: "腸炎、腹脹、浮腫、磨牙、胃病、十二指腸潰瘍。" },
+    { id: 47, part: "七七部位（小腿）", name: "天皇", desc: "胃酸過多、反胃、腎臟炎、糖尿病、小便蛋白、高血壓頭暈。" },
+    { id: 48, part: "七七部位（小腿）", name: "腎關", desc: "胃酸過多、倒食症、眼球歪斜、散光、五十肩、手舉不起來、背痛。" },
+    { id: 49, part: "七七部位（小腿）", name: "地皇", desc: "腎臟炎、四肢浮腫、糖尿病、淋病、陽痿、早洩、遺精、腰痛。" },
+    { id: 50, part: "七七部位（小腿）", name: "人皇", desc: "淋病、陽痿、早洩、遺精、腰脊椎痛、脖子痛、頭暈、手麻。" },
+
+    { id: 51, part: "八八部位（大腿）", name: "通關", desc: "心臟病、心包絡痛、心兩側痛、頭暈、眼花、心跳、胃病。" },
+    { id: 52, part: "八八部位（大腿）", name: "通山", desc: "心臟病、心悸、胸悶、膝蓋痛、腿痛、高血壓。" },
+    { id: 53, part: "八八部位（大腿）", name: "通天", desc: "心臟病、高血壓、下肢浮腫、腦貧血、頭暈、喉嚨痛。" },
+    { id: 54, part: "八八部位（大腿）", name: "通腎", desc: "陽痿、早洩、腎臟炎、糖尿病、膀胱炎、婦科赤白帶、口乾。" },
+    { id: 55, part: "八八部位（大腿）", name: "通胃", desc: "胃潰瘍、胃炎、腎臟炎、四肢浮腫、背痛、疲勞。" },
+    { id: 56, part: "八八部位（大腿）", name: "通背", desc: "腰酸背痛、腎臟炎、子宮炎、月經不調、喉嚨痛。" },
+    { id: 57, part: "八八部位（大腿）", name: "明黃", desc: "肝硬化、肝炎、骨膜炎、腰酸、眼昏、消化不良、疲勞。" },
+    { id: 58, part: "八八部位（大腿）", name: "天黃", desc: "肝硬化、肝炎、高血壓、頭暈、膽囊炎、黃疸。" },
+
+    { id: 59, part: "九九部位（耳部）", name: "耳環", desc: "解酒、嘔吐、暈車暈船、高血壓、中暑。" },
+    { id: 60, part: "九九部位（耳部）", name: "水耳", desc: "腎虧、雙膝痛、兩臂痛、耳鳴、重聽。" },
+
+    { id: 61, part: "十十部位（頭面）", name: "正會", desc: "四肢顫抖、五官不正、半身不遂、小兒驚風、神經衰弱、失眠。" },
+    { id: 62, part: "十十部位（頭面）", name: "鎮靜", desc: "神經錯亂、四肢發抖、兩腿酸軟、失眠、小兒夜啼。" },
+    { id: 63, part: "十十部位（頭面）", name: "水通", desc: "風濕病、疲勞、頭暈、眼花、腎虧、腎臟性氣喘、閃腰岔氣。" },
+    { id: 64, part: "十十部位（頭面）", name: "水金", desc: "咳嗽、氣喘、打嗝、腹脹、嘔吐、乾霍亂、喉嚨有痰。" },
+    { id: 65, part: "十十部位（頭面）", name: "馬金水", desc: "腎結石、閃腰岔氣、腎臟炎、鼻炎、頭暈。" }
+  ];
+
+  const STORAGE_KEY = "dongshi_65_acupoints_v2";
+  let acupoints = [];
+  let hiddenIds = new Set();
+  let selectedIds = [];
+
+  function init() {
+    try {
+      if (window.frameElement) {
+        window.frameElement.style.width = "100%";
+        window.frameElement.style.maxWidth = "100%";
+        if (window.frameElement.parentElement) {
+          window.frameElement.parentElement.style.maxWidth = "100%";
+          window.frameElement.parentElement.style.paddingLeft = "0px";
+          window.frameElement.parentElement.style.paddingRight = "0px";
+        }
+      }
+    } catch (e) {}
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        acupoints = JSON.parse(saved);
+      } catch (e) {
+        acupoints = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    } else {
+      acupoints = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+    renderList();
+  }
+
+  function renderList() {
+    const partVal = document.getElementById("partFilter").value;
+    const kw = document.getElementById("keywordInput").value.trim().toLowerCase();
+    const grid = document.getElementById("acupointGrid");
+
+    const matched = acupoints.filter(item => {
+      const matchPart = !partVal || item.part === partVal;
+      const matchKw = !kw || item.name.toLowerCase().includes(kw) || item.desc.toLowerCase().includes(kw) || item.part.includes(kw);
+      return matchPart && matchKw;
+    });
+
+    const visible = matched.filter(item => !hiddenIds.has(item.id));
+
+    document.getElementById("countInfo").textContent = `符合 ${matched.length} 筆，目前保留顯示 ${visible.length} 筆`;
+    document.getElementById("restoreHiddenBtn").textContent = `↩ 恢復已剔除項目 (${hiddenIds.size})`;
+
+    if (visible.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1;background:#fff;padding:10px;border:1px solid #9ec5c5;">查無符合條件的穴位，請嘗試其他關鍵字或點擊「清除重查」。</div>`;
+      return;
+    }
+
+    grid.innerHTML = visible.map(item => {
+      const isSel = selectedIds.includes(item.id);
+      const shortPart = item.part.replace(/（.*）/, '');
+      return `
+        <div class="point-card ${isSel ? 'is-selected' : ''}">
+          <div class="card-top">
+            <div class="point-title">
+              <span>${item.name}</span><span class="point-part">${shortPart}</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="${isSel ? 'btn-picked' : ''}" onclick="toggleSelect(${item.id})">${isSel ? '✓ 已選' : '＋ 選用'}</button>
+              <button type="button" class="btn-warn" title="暫時剔除此穴" onclick="hidePoint(${item.id})">刪</button>
+            </div>
+          </div>
+          <div class="point-desc">${item.desc}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function quickSearch(word) {
+    document.getElementById("keywordInput").value = word;
+    renderList();
+  }
+
+  function resetFilter() {
+    document.getElementById("partFilter").value = "";
+    document.getElementById("keywordInput").value = "";
+    renderList();
+  }
+
+  function hidePoint(id) {
+    hiddenIds.add(id);
+    renderList();
+  }
+
+  function restoreHidden() {
+    hiddenIds.clear();
+    renderList();
+  }
+
+  function toggleSelect(id) {
+    const idx = selectedIds.indexOf(id);
+    if (idx === -1) {
+      selectedIds.push(id);
+    } else {
+      selectedIds.splice(idx, 1);
+    }
+    renderList();
+    renderSelected();
+  }
+
+  function renderSelected() {
+    const box = document.getElementById("selectedList");
+    if (selectedIds.length === 0) {
+      box.innerHTML = `<span style="color:#668888;font-size:16px;">尚未選取任何穴位</span>`;
+      return;
+    }
+    box.innerHTML = selectedIds.map(id => {
+      const pt = acupoints.find(p => p.id === id);
+      if (!pt) return "";
+      return `<div class="selected-chip">${pt.name} <span onclick="toggleSelect(${id})">×</span></div>`;
+    }).join("");
+  }
+
+  function clearSelected() {
+    selectedIds = [];
+    renderList();
+    renderSelected();
+  }
+
+  function writeClipboard(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert(successMsg);
+      }).catch(() => {
+        prompt("請按 Ctrl+C 複製以下內容：", text);
+      });
+    } else {
+      prompt("請按 Ctrl+C 複製以下內容：", text);
+    }
+  }
+
+  /* A 按鈕：舊版只複製抬頭（穴名 + 部位） */
+  function copySelectedHeaderOnly() {
+    if (selectedIds.length === 0) {
+      alert("請先選取穴位！");
+      return;
+    }
+    const text = selectedIds.map(id => {
+      const pt = acupoints.find(p => p.id === id);
+      return pt ? `${pt.name}（${pt.part}）` : "";
+    }).filter(Boolean).join("、");
+
+    writeClipboard(text, "已複製選取穴位的抬頭（穴名與部位）！");
+  }
+
+  /* B 按鈕：複製完整內容（含主治） */
+  function copySelectedFull() {
+    if (selectedIds.length === 0) {
+      alert("請先選取穴位！");
+      return;
+    }
+    const text = selectedIds.map(id => {
+      const pt = acupoints.find(p => p.id === id);
+      return pt ? `【${pt.name}】（${pt.part}）：${pt.desc}` : "";
+    }).filter(Boolean).join("\n");
+
+    writeClipboard(text, "已複製選取的穴位與主治到剪貼簿！");
+  }
+
+  function openAddModal() {
+    document.getElementById("newName").value = "";
+    document.getElementById("newDesc").value = "";
+    document.getElementById("addModal").style.display = "flex";
+  }
+
+  function closeAddModal() {
+    document.getElementById("addModal").style.display = "none";
+  }
+
+  function confirmAddPoint() {
+    const part = document.getElementById("newPart").value;
+    const name = document.getElementById("newName").value.trim();
+    const desc = document.getElementById("newDesc").value.trim();
+    if (!name || !desc) {
+      alert("請輸入穴位名稱與主治功效！");
+      return;
+    }
+    const maxId = acupoints.reduce((m, p) => Math.max(m, p.id), 0);
+    acupoints.unshift({ id: maxId + 1, part, name, desc });
+    saveToStorage(true);
+    closeAddModal();
+    renderList();
+  }
+
+  function saveToStorage(silent = false) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(acupoints));
+    if (!silent) alert("已成功存入瀏覽器記憶庫！");
+  }
+
+  function resetDefaultData() {
+    if (!confirm("確定要還原為內建 65 穴嗎？自行新增的項目將會被清除。")) return;
+    acupoints = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    hiddenIds.clear();
+    selectedIds = [];
+    localStorage.removeItem(STORAGE_KEY);
+    renderList();
+    renderSelected();
+    alert("已還原內建 65 穴！");
+  }
+
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(acupoints, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `董氏奇穴資料_${acupoints.length}穴.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importJson(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (Array.isArray(data) && data.length > 0 && data[0].name) {
+          acupoints = data.map((item, idx) => ({
+            id: item.id || idx + 1,
+            part: item.part || "一一部位（手指）",
+            name: item.name,
+            desc: item.desc || item.indication || ""
+          }));
+          saveToStorage(true);
+          renderList();
+          alert(`成功載入 ${acupoints.length} 筆穴位資料！`);
+        } else {
+          alert("檔案格式不符，請確認為正確的穴位 JSON 檔。");
+        }
+      } catch (err) {
+        alert("讀取失敗，檔案內容不是有效的 JSON 格式。");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  init();
+</script>
+</body>
+</html>

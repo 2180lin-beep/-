@@ -1,0 +1,6 @@
+ <div class="point-desc">${item.desc}</div>
+
+把 `${pt.name}（${pt.part}）` 改成 pt.name（輸出為：健脾、止涎）。
+
+• 不要括號裡的手指）：把 `${pt.name}（${pt.part}）` 改成 `${pt.name}（${pt.part.replace(/（.*）/, '')}）`（輸出為：健脾（一一部位）、止涎（一一部位））。
+• 若希望每個穴位換行排列：把最後面的 .join("、") 改成 .join("\n")。

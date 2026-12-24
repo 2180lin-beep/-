@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>針灸</title>
+  <!-- 引入放在 ./js 資料夾裡的 CSS -->
+
+  <link rel="stylesheet" href="./js/style.css?v=4">
+</head>
+<body>
+<!手機顯示 三 >
+<div class="mobile-menu-bar">
+  <button type="button" class="mobile-menu-btn" onclick="toggleMobileMenu()">☰ 功能表</button>
+  <span>針灸臨床選穴系統</span>
+</div>
+  <div class="app-container">
+    <!-- 左側選單區 -->
+    <aside class="sidebar">
+      <div class="header-bar left-header">
+        針灸臨床選穴系統
+      </div>
+
+      <nav class="menu">
+        <!-- 第一選項 -->
+        <div class="menu-group">
+          <button class="menu-title active" type="button">
+            <span>一. 董氏奇穴系統</span>
+            <span class="arrow">▼</span>
+          </button>
+          <ul class="submenu open">
+           <li><a href="p01.html" class="submenu-item" data-title="一. 董氏奇穴 ＞ 1. 董針快速查(p01)">1. 董針快速查 (總覽)</a></li>
+            <li><a href="p02.html" class="submenu-item" data-title="一. 董氏奇穴 ＞ 2. 董針診療單<p02)">2. 董針—診療單</a></li>
+            <li><a href="p03.html" class="submenu-item" data-title="一. 董氏奇穴 ＞ 3. 董針—放血(p03)">3. 董針—放血部位</a></li>
+            <li><a href="p04.html" class="submenu-item" data-title="一. 董氏奇穴 ＞ 4. 李氏心氣頭皮針(p04)">4. 李氏心氣頭皮針</a></li>
+            <li><a href="p05.html" class="submenu-item" data-title="一. 董氏奇穴 ＞ 5. 董針—穴位總覽(p05)">5. 董針—穴位總覽</a></li>
+          </ul>
+        </div>
+
+        <!-- 第二選項 -->
+        <div class="menu-group">
+          <button class="menu-title" type="button">
+            <span>二. 馬丹陽天星12穴</span>
+            <span class="arrow">▼</span>
+          </button>
+          <ul class="submenu">
+            <li><a href="#" class="submenu-item" data-title="二. 馬丹陽天星12穴 ＞ 1. 12天星快速查詢">1. 12天星—快速查詢</a></li>
+            <li><a href="#" class="submenu-item" data-title="二. 馬丹陽天星12穴 ＞ 2. 12天星診療單">2. 12天星—診療單</a></li>
+            <li><a href="#" class="submenu-item" data-title="二. 馬丹陽天星12穴 ＞ 3. 第二層第三選項">3. 第二層第三選項</a></li>
+            <li><a href="p24.html" class="submenu-item" data-title="二. 馬丹陽天星12穴 ＞ 4. 頭皮針">4. 頭皮針</a></li>
+            <li><a href="p25.html" class="submenu-item" data-title="二. 馬丹陽天星12穴 ＞ 5. 第二層第五選項">5. 第二層第五選項</a></li>
+          </ul>
+        </div>
+
+        <!-- 第三選項 -->
+        <div class="menu-group">
+          <button class="menu-title" type="button">
+            <span>三. 靈龜八脈</span>
+            <span class="arrow">▼</span>
+          </button>
+          <ul class="submenu">
+            <li><a href="#" class="submenu-item" data-title="三. 靈龜八脈 ＞ 1. 靈龜八脈—快查詢">1. 靈龜八脈—快速查詢</a></li>
+            <li><a href="#" class="submenu-item" data-title="三. 靈龜八脈 ＞ 2. 靈龜八脈—診療單">2. 靈龜八脈—診療單</a></li>
+            <li><a href="#" class="submenu-item" data-title="三. 靈龜八脈 ＞ 3. 靈龜八脈">3. 第二層第三選項</a></li>
+            <li><a href="#" class="submenu-item" data-title="三. 靈龜八脈 ＞ 4. 靈龜八脈">4. 第二層第四選項</a></li>
+            <li><a href="#" class="submenu-item" data-title="三. 靈龜八脈 ＞ 5. 靈龜八脈">5. 第二層第五選項</a></li>
+          </ul>
+        </div>
+        <!-- 第四選項 -->
+        <div class="menu-group">
+          <button class="menu-title" type="button">
+            <span>三. 關於刮痧</span>
+            <span class="arrow">▼</span>
+          </button>
+          <ul class="submenu">
+            <li><a href="#" class="submenu-item" data-title="三. 關於刮痧 ＞ 1. 關於刮痧—手法-工具">1. 關於刮痧—手法-工具</a></li>
+            <li><a href="t42.html" class="submenu-item" data-title="三. 關於刮痧 ＞ 2. 關於刮痧—部位 t42">2. 關於刮痧—部位</a></li>
+            <li><a href="#" class="submenu-item" data-title="三. 關於刮痧 ＞ 3. 關於刮痧">3. 第二層第三選項</a></li>
+            <li><a href="#" class="submenu-item" data-title="三. 關於刮痧 ＞ 4. 關於刮痧">4. 第二層第四選項</a></li>
+            <li><a href="#" class="submenu-item" data-title="三. 關於刮痧 ＞ 5. 關於刮痧">5. 第二層第五選項</a></li>
+          </ul>
+        </div>
+
+
+      </nav>
+    </aside>
+
+
+
+
+    <!-- 右側主文區 -->
+    <main class="main-area" id="mainArea">
+      <!-- 靠頂抬頭 -->
+      <header class="header-bar right-header" id="mainHeaderTitle">
+        十二值月將軍 × 天罡主帥 × 天星配穴 互動工具
+      </header>
+
+      <!-- 獨立首頁與子網頁載入框架 -->
+      <iframe id="contentFrame" name="contentFrame" src="home.html" class="content-frame"></iframe>
+
+      <!-- 底部 TOP 回到頂部按鈕 -->
+      <button id="backToTopBtn" type="button" class="back-to-top" title="回到頂部">▲ TOP</button>
+    </main>
+  </div>
+
+  <!-- 引入放在 ./js 資料夾裡的 JS -->
+  <script src="./js/script.js"></script>
+<script>
+function toggleMobileMenu() {
+  const menu = document.querySelector('.sidebar, #sidebar');
+  if (menu) menu.classList.toggle('open');
+}
+
+// 點擊選單裡的任何按鈕後，自動把選單收起來方便看主文
+document.querySelectorAll('.sidebar button, .sidebar a, #sidebar button, #sidebar a').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const menu = document.querySelector('.sidebar, #sidebar');
+    if (menu) menu.classList.remove('open');
+  });
+});
+</script>
+</body>
+</html>

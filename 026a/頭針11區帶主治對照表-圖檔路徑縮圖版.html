@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>頭針 11 區帶與主治對照表</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { background-color: #e4f2f2; padding: 6px 10px; font-size: 18px; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #fff; border: 1px solid #9ec5c5; border-radius: 4px; padding: 6px 8px; margin-bottom: 6px; }
+  .filter-bar input { flex: 1; min-width: 220px; font-size: 17px; padding: 4px 8px; border: 1px solid #7aa8a8; border-radius: 3px; }
+  .layout-wrap { display: flex; align-items: flex-start; width: 100%; border: 1px solid #9ec5c5; border-radius: 4px; background: #fff; overflow: hidden; }
+  .left-img-box { flex: 0 0 320px; position: sticky; top: 6px; border-right: 1px solid #b5d6d6; background: #f7fafa; text-align: center; padding: 6px; }
+  .left-img-box img { width: 100%; height: auto; display: block; border: 1px solid #dceaea; margin-bottom: 6px; }
+  .img-ctrl { display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
+  .img-row { display: flex; gap: 4px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .img-row input[type="text"] { flex: 1; min-width: 120px; font-size: 14px; padding: 3px 6px; border: 1px solid #7aa8a8; border-radius: 3px; }
+  .img-row select { font-size: 14px; padding: 3px 4px; border: 1px solid #7aa8a8; border-radius: 3px; }
+  .img-ctrl button { font-size: 14px; padding: 3px 8px; cursor: pointer; }
+  .right-table-box { flex: 1; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { background: #b7dede; color: #163333; font-size: 19px; padding: 8px 10px; border-bottom: 1px solid #9ec5c5; text-align: center; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid #dceaea; cursor: pointer; }
+  tbody tr:nth-child(even) { background: #f4fafa; }
+  tbody tr:hover { background: #e2f3f3; }
+  tbody tr.is-active { background: #ffebee !important; color: #b71c1c; }
+  tbody td { padding: 8px 10px; font-size: 18px; vertical-align: middle; }
+  .col-no { width: 6%; text-align: center; font-weight: bold; color: #00695c; }
+  .col-range { width: 28%; text-align: center; }
+  .col-zone { width: 18%; text-align: center; font-weight: bold; color: #004d40; white-space: nowrap; }
+  .col-indication { width: 48%; text-align: left; }
+  @media (max-width: 820px) {
+    .layout-wrap { flex-direction: column; }
+    .left-img-box { position: static; flex: none; width: 100%; border-right: none; border-bottom: 1px solid #b5d6d6; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="filter-bar">
+    <input type="text" id="searchInput" placeholder="輸入關鍵字篩選區帶或主治（如：失眠、腰痛、中風、耳鳴、肩痛）" oninput="filterTable()">
+    <button type="button" onclick="resetSearch()">清除篩選</button>
+    <button type="button" onclick="clearHighlight()">取消列標記</button>
+  </div>
+
+  <div class="layout-wrap">
+    <!-- 左側頭針區帶示意圖 -->
+    <div class="left-img-box">
+      <img id="acupointImg" src="head_map.jpg" alt="頭針 11 區帶示意圖" onerror="this.style.display='none'; document.getElementById('imgHint').style.display='block';">
+      <div id="imgHint" style="display:none; padding:14px 6px; color:#456868; font-size:14px;">
+        尚未載入圖片，請選取本機圖片或輸入路徑檔名
+      </div>
+
+      <div class="img-ctrl">
+        <!-- 1. 選取圖檔（自動調整大小）與輸入路徑檔名 -->
+        <div class="img-row">
+          <input type="file" id="imgInput" accept="image/*" style="display:none" onchange="handleImgUpload(event)">
+          <button type="button" onclick="document.getElementById('imgInput').click()">📂 選取圖檔</button>
+          <select id="resizeWidth" title="存檔前自動縮圖寬度">
+            <option value="320">寬 320px (最省空間)</option>
+            <option value="450" selected>寬 450px (清晰適中)</option>
+            <option value="600">寬 600px (高清放大)</option>
+            <option value="0">不縮圖 (原尺寸)</option>
+          </select>
+        </div>
+
+        <!-- 2. 路徑與檔名輸入框（載入外部圖檔或指定存檔檔名） -->
+        <div class="img-row">
+          <input type="text" id="imgPathInput" value="head_map.jpg" placeholder="輸入路徑/檔名，如 img/head.jpg">
+          <button type="button" onclick="applyImgPath()">載入路徑</button>
+        </div>
+
+        <!-- 3. 記憶與下載縮圖後圖檔 -->
+        <div class="img-row">
+          <button type="button" onclick="saveImgMemory()">💾 記住目前設定</button>
+          <button type="button" onclick="downloadResizedImg()">⬇️ 下載縮圖檔</button>
+        </div>
+        <div id="imgStatus" style="font-size:12px;color:#00695c;"></div>
+      </div>
+    </div>
+
+    <!-- 右側完整 11 區帶對照表 -->
+    <div class="right-table-box">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-no">編號</th>
+            <th class="col-range">範圍</th>
+            <th class="col-zone">區帶</th>
+            <th class="col-indication">主治</th>
+          </tr>
+        </thead>
+        <tbody id="zoneTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="font-size:12px;color:#557777;margin-top:6px;text-align:center;">
+    This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+  </div>
+
+<script>
+  const SCALP_ZONES = [
+    { no: "1", range: "百會向前，長２寸寬１寸", zone: "額頂身軀帶", indication: "頭頂痛，眉骨痛，癲癇，失眠，癱瘓，明目，陽痿，脾胃病等" },
+    { no: "2", range: "百會向後，長２寸寬１寸", zone: "頂枕身軀帶", indication: "頭，頸，背，腰部，男科，婦科等病變" },
+    { no: "3", range: "百會至通天，寬0.5寸", zone: "頂結前帶", indication: "髖關節痛，臀部痛，坐骨神經痛，梨狀肌損傷等" },
+    { no: "4", range: "百會至絡卻，寬0.5寸", zone: "頂結後帶", indication: "肩關節損傷，肩周炎（五十肩），頸椎痛，上背酸痛等" },
+    { no: "5", range: "前頂至懸釐（或頭維），寬１寸", zone: "頂顳前斜帶", indication: "中樞性運動障礙，半身不遂，肢體癱瘓無力，中樞性面癱，運動性失語" },
+    { no: "6", range: "百會至曲鬢，寬１寸", zone: "頂顳後斜帶", indication: "對側肢體與頭面部感覺障礙，疼痛，麻木，感覺異常" },
+    { no: "7", range: "率谷至曲鬢（耳尖上方），寬0.5寸", zone: "顳後帶", indication: "偏頭痛，眩暈（美尼爾氏症），耳鳴，耳聾，聽力減退" },
+    { no: "8", range: "枕外粗隆旁開3.5cm向下引4cm（玉枕至天柱）", zone: "枕下旁帶", indication: "小腦疾病引起之平衡障礙，共濟失調，後頭痛，項強" },
+    { no: "9", range: "神庭至前頂（正中線），寬１寸", zone: "額頂帶", indication: "頭面、咽喉、舌病；上焦心肺胸痛；中焦肝膽脾胃；下焦泌尿生殖病症" },
+    { no: "10", range: "頭臨泣上下各0.5寸，寬0.5寸", zone: "額旁一帶", indication: "急性中焦病症：胃痛，胃炎，膽絞痛，急慢性肝炎，消化不良" },
+    { no: "11", range: "本神向頭維旁開0.25寸上下各0.5寸，寬0.5寸", zone: "額旁二帶", indication: "急性下焦病症：腎臟病，膀胱炎，尿失禁，遺精，月經不調，帶下" }
+  ];
+
+  const IMG_STORAGE_KEY = "scalp_zone_img_cfg_v1";
+  let currentDataUrl = ""; // 暫存縮圖後的 Base64 圖片
+
+  function renderTable(list) {
+    const tbody = document.getElementById("zoneTableBody");
+    tbody.innerHTML = list.length ? list.map(i => `<tr onclick="this.classList.toggle('is-active')"><td class="col-no">${i.no}</td><td class="col-range">${i.range}</td><td class="col-zone">${i.zone}</td><td class="col-indication">${i.indication}</td></tr>`).join("") : `<tr><td colspan="4" style="text-align:center;padding:12px;">查無符合資料</td></tr>`;
+  }
+  function filterTable() {
+    const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+    renderTable(kw ? SCALP_ZONES.filter(i => i.no.includes(kw) || i.range.toLowerCase().includes(kw) || i.zone.toLowerCase().includes(kw) || i.indication.toLowerCase().includes(kw)) : SCALP_ZONES);
+  }
+  function resetSearch() { document.getElementById("searchInput").value = ""; renderTable(SCALP_ZONES); }
+  function clearHighlight() { document.querySelectorAll("#zoneTableBody tr.is-active").forEach(tr => tr.classList.remove("is-active")); }
+
+  // 選取圖片並利用 Canvas 調整尺寸、壓縮容量
+  function handleImgUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    // 自動將原檔名填入路徑欄（方便後續直接下載或存路徑）
+    document.getElementById("imgPathInput").value = file.name;
+
+    const targetW = parseInt(document.getElementById("resizeWidth").value, 10);
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const tempImg = new Image();
+      tempImg.onload = function() {
+        let w = tempImg.width;
+        let h = tempImg.height;
+        if (targetW > 0 && w > targetW) {
+          h = Math.round(h * (targetW / w));
+          w = targetW;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(tempImg, 0, 0, w, h);
+
+        // 輸出為高品質 JPEG（0.85），大幅減少體積且可直接存進瀏覽器記憶庫
+        currentDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        showImage(currentDataUrl);
+        const kb = Math.round((currentDataUrl.length * 3) / 4 / 1024);
+        document.getElementById("imgStatus").textContent = `已調整為 ${w}x${h}px（約 ${kb} KB）`;
+      };
+      tempImg.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // 套用輸入框內的路徑與檔名
+  function applyImgPath() {
+    const path = document.getElementById("imgPathInput").value.trim();
+    if (!path) return;
+    currentDataUrl = ""; // 切換為外部路徑模式
+    showImage(path);
+    document.getElementById("imgStatus").textContent = `已套用路徑：${path}`;
+  }
+
+  function showImage(src) {
+    const img = document.getElementById("acupointImg");
+    img.src = src;
+    img.style.display = "block";
+    document.getElementById("imgHint").style.display = "none";
+  }
+
+  // 存入瀏覽器記憶庫（記住路徑檔名，若是選取的縮圖則連同縮圖一起記憶）
+  function saveImgMemory() {
+    const path = document.getElementById("imgPathInput").value.trim();
+    const payload = {
+      path: path,
+      dataUrl: currentDataUrl
+    };
+    try {
+      localStorage.setItem(IMG_STORAGE_KEY, JSON.stringify(payload));
+      alert("已記住圖檔路徑與設定！下次開啟會自動帶出。");
+    } catch (err) {
+      alert("圖片檔案過大超過瀏覽器記憶上限，請選擇「寬 320px」或「寬 450px」重新選取圖檔後再儲存，或改用「下載縮圖檔」放到資料夾並以路徑載入。");
+    }
+  }
+
+  // 將調整大小後的圖片下載成實體檔案（依路徑欄填寫的檔名存檔）
+  function downloadResizedImg() {
+    if (!currentDataUrl) {
+      alert("請先點擊「📂 選取圖檔」載入並調整大小後，再下載縮圖檔！");
+      return;
+    }
+    let fileName = document.getElementById("imgPathInput").value.trim() || "head_map.jpg";
+    // 只取純檔名部分作為下載名稱
+    fileName = fileName.split("/").pop().split("\\").pop();
+    if (!/\.(jpg|jpeg|png)$/i.test(fileName)) fileName += ".jpg";
+
+    const a = document.createElement("a");
+    a.href = currentDataUrl;
+    a.download = fileName;
+    a.click();
+  }
+
+  // 初始化：讀取記憶庫中的路徑或縮圖
+  function init() {
+    renderTable(SCALP_ZONES);
+    const saved = localStorage.getItem(IMG_STORAGE_KEY);
+    if (saved) {
+      try {
+        const cfg = JSON.parse(saved);
+        if (cfg.path) document.getElementById("imgPathInput").value = cfg.path;
+        if (cfg.dataUrl) {
+          currentDataUrl = cfg.dataUrl;
+          showImage(cfg.dataUrl);
+          document.getElementById("imgStatus").textContent = "已從記憶庫自動載入縮圖";
+        } else if (cfg.path) {
+          showImage(cfg.path);
+          document.getElementById("imgStatus").textContent = `已載入記憶路徑：${cfg.path}`;
+        }
+      } catch (e) {}
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
